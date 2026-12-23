@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ОТДЕЛ ПРОДАЖ — Игровой магазин</title>
+<title>ОТДЕЛ ПРОДАЖ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -81,22 +81,36 @@
     #gameScreen { position:relative; z-index:2; max-width:1300px; margin:0 auto; padding:10px 32px 60px; display:grid; grid-template-columns: 1fr 360px; gap:26px; }
     .game-main { display:flex; flex-direction:column; gap:20px; }
     .welcome { background:rgba(0,0,0,.35); border:2px solid #ffb300; border-radius:18px; padding:18px 22px; text-align:center; font-size:19px; color:#ffe9b0; text-shadow:0 2px 6px rgba(0,0,0,.6); }
-    .stage { position:relative; min-height:340px; border-radius:22px; background:radial-gradient(circle at 50% 30%, rgba(255,200,80,.18), rgba(0,0,0,.25)); border:3px dashed rgba(255,200,0,.35); display:flex; align-items:center; justify-content:center; overflow:hidden; }
-    .worker { position:relative; width:180px; height:220px; display:flex; align-items:center; justify-content:center; }
-    .worker-body { position:relative; width:120px; height:150px; background:linear-gradient(180deg,#3b82f6,#1d4ed8); border-radius:40px 40px 24px 24px; box-shadow:0 10px 24px rgba(0,0,0,.45); }
-    .worker-head { position:absolute; top:-52px; left:50%; transform:translateX(-50%); width:64px; height:64px; background:#fcd9b6; border-radius:50%; box-shadow:0 4px 10px rgba(0,0,0,.3); }
-    .worker-head::before { content:''; position:absolute; top:-8px; left:8px; right:8px; height:26px; background:#3a0000; border-radius:20px 20px 8px 8px; }
-    .phone { position:absolute; width:18px; height:34px; background:#111; border-radius:5px; border:2px solid #555; transition: opacity .3s, transform .3s; }
-    .phone.left { top:-10px; left:8px; transform:rotate(-18deg); }
-    .phone.right { top:-10px; right:8px; transform:rotate(18deg); display:none; }
-    .energy { position:absolute; bottom:6px; right:14px; width:20px; height:34px; background:linear-gradient(180deg,#4ade80,#15803d); border-radius:6px; display:none; border:2px solid #bbf7d0; }
-    .krocs { position:absolute; bottom:-12px; left:14px; font-size:26px; display:none; }
-    .smoke { position:absolute; top:-60px; left:50%; width:10px; height:10px; background:rgba(255,255,255,.6); border-radius:50%; opacity:0; }
-    .worker.smoking .smoke { animation: smokeUp 1.6s ease-out infinite; opacity:1; }
-    @keyframes smokeUp { from{transform:translate(-50%,0) scale(.6); opacity:.7;} to{transform:translate(-50%,-60px) scale(2); opacity:0;} }
-    .call-pulse { position:absolute; inset:-30px; border-radius:50%; border:3px solid rgba(255,220,80,.6); animation: pulse 1.4s ease-out infinite; opacity:0; }
-    .worker.calling .call-pulse { opacity:1; }
-    @keyframes pulse { from{transform:scale(.6); opacity:.8;} to{transform:scale(1.3); opacity:0;} }
+
+    .stage { position:relative; min-height:420px; border-radius:22px; background:radial-gradient(circle at 50% 30%, rgba(255,200,80,.18), rgba(0,0,0,.25)); border:3px dashed rgba(255,200,0,.35); display:flex; align-items:flex-end; justify-content:center; overflow:hidden; padding-bottom:20px; }
+
+    /* Персонаж */
+    .worker { position:relative; width:160px; height:240px; display:flex; justify-content:center; align-items:flex-end; }
+    .worker svg { width:160px; height:240px; overflow:visible; }
+    .worker.smoking .smoke-svg { opacity:1; animation:smokeUp 1.6s ease-out infinite; }
+    @keyframes smokeUp { from{transform:translateY(0) scale(.7); opacity:.7;} to{transform:translateY(-50px) scale(1.6); opacity:0;} }
+    .smoke-svg { opacity:0; transition:opacity .3s; }
+
+    /* Второй менеджер */
+    .worker2 { display:none; position:absolute; bottom:20px; right:60px; }
+    .worker2 svg { width:140px; height:210px; overflow:visible; }
+
+    /* Волна дохода */
+    .income-wave {
+        position:absolute; left:50%; bottom:20px; width:10px; height:10px;
+        border-radius:50%; border:3px solid rgba(255,215,0,.8);
+        transform:translate(-50%, 50%);
+        pointer-events:none; opacity:0;
+    }
+    .income-wave.animate { animation:waveExpand 0.9s ease-out forwards; }
+    @keyframes waveExpand {
+        from { width:10px; height:10px; opacity:.9; }
+        to { width:420px; height:420px; opacity:0; }
+    }
+
+    /* Искры при клике */
+    .spark { position:fixed; width:8px; height:8px; border-radius:50%; pointer-events:none; z-index:70; animation:sparkFly .6s ease-out forwards; }
+    @keyframes sparkFly { from{opacity:1; transform:translate(0,0) scale(1);} to{opacity:0; transform:translate(var(--dx), var(--dy)) scale(.2);} }
 
     .clicker-box { border:3px solid #60a5fa; border-radius:18px; padding:18px; background:rgba(20,40,90,.45); text-align:center; box-shadow:0 8px 24px rgba(0,0,0,.4), inset 0 0 20px rgba(96,165,250,.15); }
     .clicker-box h3 { font-family:'Press Start 2P',monospace; font-size:13px; color:#93c5fd; margin-bottom:10px; }
@@ -122,6 +136,16 @@
 
     .floating-coin { position:fixed; pointer-events:none; font-size:22px; z-index:60; animation: floatUp .9s ease-out forwards; }
     @keyframes floatUp { from{opacity:1; transform:translateY(0) scale(1);} to{opacity:0; transform:translateY(-60px) scale(1.4);} }
+
+    /* Магазин в игре (слева) */
+    .game-shop { display:flex; flex-direction:column; gap:12px; }
+    .game-shop h3 { font-family:'Press Start 2P',monospace; font-size:13px; color:#ffe066; margin-bottom:6px; text-align:center; }
+    .game-shop-item { display:flex; justify-content:space-between; align-items:center; gap:10px; background:rgba(0,0,0,.35); border:2px solid rgba(255,200,0,.4); border-radius:12px; padding:10px 12px; font-size:15px; }
+    .game-shop-item .name { flex:1; color:#fff; }
+    .game-shop-item .price { color:#ffe066; font-weight:700; white-space:nowrap; }
+    .btn-game-buy { border:none; border-radius:10px; padding:8px 12px; font-family:'Rubik',sans-serif; font-size:13px; font-weight:700; color:#fff; background:linear-gradient(180deg,#ff5a5a,#c40000); box-shadow:0 3px 0 #7a0000; cursor:pointer; }
+    .btn-game-buy:active:not(:disabled){transform:translateY(2px); box-shadow:0 1px 0 #7a0000;}
+    .btn-game-buy:disabled{background:linear-gradient(180deg,#888,#555); box-shadow:0 3px 0 #333; cursor:not-allowed;}
 
     @media (max-width: 900px) {
         .layout, #gameScreen { grid-template-columns: 1fr; padding: 16px 18px 40px; }
@@ -174,102 +198,123 @@
         <div class="welcome">Добро пожаловать в отдел продаж! Тебе нужно заработать монеты, чтобы как можно скорее пойти домой.</div>
 
         <div class="stage">
-            <div class="worker calling" id="worker">
-                <div class="call-pulse"></div>
-                <div class="worker-body">
-                    <div class="worker-head"></div>
-                    <div class="phone left"></div>
-                    <div class="phone right" id="phoneRight"></div>
-                    <div class="energy" id="energyDrink"></div>
-                    <div class="krocs" id="krocs">🩴</div>
-                    <div class="smoke"></div>
-                </div>
+            <div class="income-wave" id="incomeWave"></div>
+            <div class="worker" id="worker">
+                <svg viewBox="0 0 160 240" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Тело -->
+                    <rect x="30" y="120" width="100" height="90" rx="24" fill="#2563eb"/>
+                    <!-- Руки -->
+                    <rect x="20" y="125" width="22" height="60" rx="11" fill="#1d4ed8"/>
+                    <rect x="118" y="125" width="22" height="60" rx="11" fill="#1d4ed8"/>
+                    <!-- Голова -->
+                    <circle cx="80" cy="80" r="34" fill="#fcd9b6"/>
+                    <!-- Волосы -->
+                    <path d="M46 72 Q50 40 80 40 Q110 40 114 72 Q100 55 80 55 Q60 55 46 72Z" fill="#3a0000"/>
+                    <!-- Глаза -->
+                    <circle cx="68" cy="80" r="4" fill="#222"/>
+                    <circle cx="92" cy="80" r="4" fill="#222"/>
+                    <!-- Улыбка -->
+                    <path d="M70 94 Q80 102 90 94" stroke="#7a0000" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    <!-- Телефон слева -->
+                    <rect x="14" y="90" width="14" height="30" rx="4" fill="#111" stroke="#555" stroke-width="2"/>
+                    <!-- Телефон справа (появится при бафе) -->
+                    <rect id="phoneRightSvg" x="132" y="90" width="14" height="30" rx="4" fill="#111" stroke="#555" stroke-width="2" style="display:none"/>
+                    <!-- Энергетик -->
+                    <rect id="energySvg" x="105" y="180" width="16" height="28" rx="5" fill="#22c55e" stroke="#bbf7d0" stroke-width="2" style="display:none"/>
+                    <!-- Кроксы -->
+                    <text id="krocsSvg" x="36" y="218" font-size="22" style="display:none">🩴</text>
+                    <!-- Дым -->
+                    <circle class="smoke-svg" cx="80" cy="50" r="6" fill="rgba(255,255,255,.7)"/>
+                </svg>
+            </div>
+            <div class="worker2" id="worker2">
+                <svg viewBox="0 0 140 210" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="25" y="105" width="90" height="80" rx="22" fill="#7c3aed"/>
+                    <rect x="15" y="110" width="20" height="55" rx="10" fill="#6d28d9"/>
+                    <rect x="105" y="110" width="20" height="55" rx="10" fill="#6d28d9"/>
+                    <circle cx="70" cy="70" r="30" fill="#fcd9b6"/>
+                    <path d="M40 62 Q44 34 70 34 Q96 34 100 62 Q88 48 70 48 Q52 48 40 62Z" fill="#1e1b4b"/>
+                    <circle cx="60" cy="70" r="3.5" fill="#222"/>
+                    <circle cx="80" cy="70" r="3.5" fill="#222"/>
+                    <path d="M62 82 Q70 88 78 82" stroke="#7a0000" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    <rect x="10" y="78" width="12" height="26" rx="4" fill="#111" stroke="#555" stroke-width="2"/>
+                    <rect x="118" y="78" width="12" height="26" rx="4" fill="#111" stroke="#555" stroke-width="2"/>
+                </svg>
             </div>
         </div>
 
         <div class="clicker-box">
             <h3>КЛИКЕР</h3>
             <button class="clicker-btn" id="clickerBtn">+0.1 монеты</button>
-            <div class="clicker-hint" id="clickerHint">Каждый клик даёт монеты. Баф «Кофе» усиливает клик.</div>
+            <div class="clicker-hint" id="clickerHint">Каждый клик даёт монеты.</div>
         </div>
 
         <div class="go-home-wrap">
             <button class="btn-home" id="goHomeBtn" disabled>ПОЙТИ ДОМОЙ — 9000</button>
+        </div>
+
+        <!-- Магазин товаров слева в игре -->
+        <div class="game-shop" id="gameShop">
+            <h3>ТОВАРЫ (ПАССИВКИ)</h3>
+            <div id="gameShopList"></div>
         </div>
     </div>
 
     <aside class="buffs">
         <div class="buff-card">
             <div class="buff-name">Второй телефон</div>
-            <div class="buff-desc">Вторая рука — второй звонок. Монета каждые 5 сек вместо 10.</div>
-            <div class="buff-row">
-                <span class="buff-price">100 монет</span>
-                <button class="btn-buff" id="buffPhone">Купить</button>
-            </div>
+            <div class="buff-desc">Монета каждые 5 сек вместо 10.</div>
+            <div class="buff-row"><span class="buff-price">100</span><button class="btn-buff" id="buffPhone">Купить</button></div>
         </div>
         <div class="buff-card">
             <div class="buff-name">Энергетик</div>
-            <div class="buff-desc">Пассивно: монета появляется на 15% быстрее.</div>
-            <div class="buff-row">
-                <span class="buff-price">110 монет</span>
-                <button class="btn-buff" id="buffEnergy">Купить</button>
-            </div>
+            <div class="buff-desc">Пассивно: на 15% быстрее.</div>
+            <div class="buff-row"><span class="buff-price">110</span><button class="btn-buff" id="buffEnergy">Купить</button></div>
         </div>
         <div class="buff-card">
             <div class="buff-name">Кроксы</div>
-            <div class="buff-desc">+10% к скорости фарма монет.</div>
-            <div class="buff-row">
-                <span class="buff-price">200 монет</span>
-                <button class="btn-buff" id="buffKrocs">Купить</button>
-            </div>
+            <div class="buff-desc">+10% к фарму.</div>
+            <div class="buff-row"><span class="buff-price">200</span><button class="btn-buff" id="buffKrocs">Купить</button></div>
         </div>
         <div class="buff-card">
             <div class="buff-name">Сигаретка</div>
-            <div class="buff-desc">Берсерк: +50% к фарму на 30 сек. КД 3 мин.</div>
-            <div class="buff-row">
-                <span class="buff-price">5 монет</span>
-                <button class="btn-buff" id="buffSmoke">Купить</button>
-            </div>
+            <div class="buff-desc">Берсерк: +50% на 30 сек. КД 3 мин.</div>
+            <div class="buff-row"><span class="buff-price">5</span><button class="btn-buff" id="buffSmoke">Купить</button></div>
         </div>
         <div class="buff-card">
             <div class="buff-name">Кофе</div>
-            <div class="buff-desc">Усиливает клик. Ур. 1: +0.1, ур. 2: +0.2 и т.д. Цена растёт на 20%.</div>
-            <div class="buff-row">
-                <span class="buff-price" id="coffeePrice">40 монет</span>
-                <button class="btn-buff" id="buffCoffee">Купить</button>
-            </div>
+            <div class="buff-desc">Усиливает клик. Цена растёт на 20%.</div>
+            <div class="buff-row"><span class="buff-price" id="coffeePrice">40</span><button class="btn-buff" id="buffCoffee">Купить</button></div>
         </div>
     </aside>
 </main>
 
-<!-- ТОСТ -->
 <div class="toast" id="toast">Недостаточно монет!</div>
 
-<!-- МОДАЛЬНОЕ ОКНО -->
 <div class="modal-overlay" id="modalOverlay">
     <div class="modal">
         <div class="modal-title" id="modalTitle">ГОТОВО!</div>
         <div class="modal-text" id="modalText">Ваш идеальный боец собран!</div>
-        <button class="btn-modal" id="modalClose">ИГРАТЬ СНОВА</button>
+        <button class="btn-modal" id="modalClose">OK</button>
     </div>
 </div>
 
 <script>
 /* =========================================================
-   ДАННЫЕ МАГАЗИНА
+   ДАННЫЕ МАГАЗИНА (с пассивными бафами)
    ========================================================= */
 const PRODUCTS = [
-    { id: 1,  name: '8 перекуров', price: 20, emoji: '🚬' },
-    { id: 2,  name: '30 минут рислов', price: 20, emoji: '📊' },
-    { id: 3,  name: 'Обед', price: 15, emoji: '🍔' },
-    { id: 4,  name: '25 целевых звонков', price: 90, emoji: '📞' },
-    { id: 5,  name: '3 продажи', price: 40, emoji: '💰' },
-    { id: 6,  name: 'Сходить в КБ', price: 5, emoji: '🏦' },
-    { id: 7,  name: 'Заявка с авито', price: 60, emoji: '📥' },
-    { id: 8,  name: '1 отзыв с авито', price: 70, emoji: '⭐' },
-    { id: 9,  name: 'Выклянчить скидку на доставку у логиста', price: 5, emoji: '🚚' },
-    { id: 10, name: 'Опоздать на 3 минуты', price: 15, emoji: '⏰' },
-    { id: 11, name: '5-ти минутки не будет', price: 120, emoji: '🚫' }
+    { id: 1, name: '8 перекуров', price: 20, emoji: '🚬', desc: '+5% к пассивному доходу', passive: 'income', value: 0.05 },
+    { id: 2, name: '30 минут рислов', price: 20, emoji: '📊', desc: 'Кликер x2', passive: 'clickMult', value: 2 },
+    { id: 3, name: 'Обед', price: 15, emoji: '🍔', desc: '+3% к пассивному доходу', passive: 'income', value: 0.03 },
+    { id: 4, name: '25 целевых звонков', price: 90, emoji: '📞', desc: '+20% к пассивному доходу', passive: 'income', value: 0.20 },
+    { id: 5, name: '3 продажи', price: 40, emoji: '💰', desc: '+10% к пассивному доходу', passive: 'income', value: 0.10 },
+    { id: 6, name: 'Сходить в КБ', price: 5, emoji: '🏦', desc: '+0.2 к клику', passive: 'clickAdd', value: 0.2 },
+    { id: 7, name: 'Заявка с авито', price: 60, emoji: '📥', desc: 'Клик срабатывает дважды', passive: 'doubleClick', value: 1 },
+    { id: 8, name: '1 отзыв с авито', price: 70, emoji: '⭐', desc: '+15% к пассивному доходу', passive: 'income', value: 0.15 },
+    { id: 9, name: 'Выклянчить скидку', price: 5, emoji: '🚚', desc: '+0.2 к клику', passive: 'clickAdd', value: 0.2 },
+    { id: 10, name: 'Опоздать на 3 минуты', price: 15, emoji: '⏰', desc: '+0.6 к клику', passive: 'clickAdd', value: 0.6 },
+    { id: 11, name: '5-ти минутки не будет', price: 200, emoji: '🚫', desc: 'Второй менеджер', passive: 'secondManager', value: 1 }
 ];
 
 const START_BALANCE = 100;
@@ -311,7 +356,6 @@ function renderProducts() {
         `;
         productsEl.appendChild(card);
     });
-
     document.querySelectorAll('.btn-add').forEach(btn => {
         btn.addEventListener('click', () => addToCart(Number(btn.dataset.id)));
     });
@@ -321,15 +365,10 @@ function renderProducts() {
 function addToCart(id) {
     const product = PRODUCTS.find(p => p.id === id);
     if (!product) return;
-    if (product.price > balance) {
-        showToast('Недостаточно монет!');
-        return;
-    }
+    if (product.price > balance) { showToast('Недостаточно монет!'); return; }
     cart.push(id);
     balance -= product.price;
-    renderCart();
-    updateBalance();
-    updateButtonsState();
+    renderCart(); updateBalance(); updateButtonsState();
 }
 
 function removeFromCart(index) {
@@ -338,9 +377,7 @@ function removeFromCart(index) {
     if (!product) return;
     balance += product.price;
     cart.splice(index, 1);
-    renderCart();
-    updateBalance();
-    updateButtonsState();
+    renderCart(); updateBalance(); updateButtonsState();
 }
 
 function renderCart() {
@@ -381,11 +418,9 @@ function updateButtonsState() {
         const product = PRODUCTS.find(p => p.id === id);
         if (!product) return;
         if (product.price > balance) {
-            btn.disabled = true;
-            btn.textContent = 'Мало монет';
+            btn.disabled = true; btn.textContent = 'Мало монет';
         } else {
-            btn.disabled = false;
-            btn.textContent = 'Добавить';
+            btn.disabled = false; btn.textContent = 'Добавить';
         }
     });
 }
@@ -407,16 +442,14 @@ function openModal(title, text, buttonText = 'OK') {
     modalClose.textContent = buttonText;
     modalOverlay.classList.add('open');
 }
-function closeModal() {
-    modalOverlay.classList.remove('open');
-}
+function closeModal() { modalOverlay.classList.remove('open'); }
 
 /* =========================================================
-   ИГРА-ФАРМИЛКА — ЛОГИКА
+   ИГРА-ФАРМИЛКА
    ========================================================= */
-let gameCoins = 0;              // монеты в игре
-let coinInterval = 10000;       // 10 сек
-let clickValue = 0.1;           // клик
+let gameCoins = 0;
+let coinInterval = 10000;
+let clickValue = 0.1;
 let coffeeLevel = 1;
 let coffeePrice = 40;
 let energyMultiplier = 1;
@@ -424,8 +457,11 @@ let krocsMultiplier = 1;
 let berserkMultiplier = 1;
 let berserkTimeout = null;
 let smokeCooldown = false;
+let passiveIncomeMult = 1; // сумма пассивок
+let doubleClick = false;
 
 const workerEl = document.getElementById('worker');
+const worker2El = document.getElementById('worker2');
 const clickerBtn = document.getElementById('clickerBtn');
 const clickerHint = document.getElementById('clickerHint');
 const goHomeBtn = document.getElementById('goHomeBtn');
@@ -435,39 +471,43 @@ const buffKrocs = document.getElementById('buffKrocs');
 const buffSmoke = document.getElementById('buffSmoke');
 const buffCoffee = document.getElementById('buffCoffee');
 const coffeePriceEl = document.getElementById('coffeePrice');
-const phoneRightEl = document.getElementById('phoneRight');
-const energyEl = document.getElementById('energyDrink');
-const krocsEl = document.getElementById('krocs');
+const phoneRightSvg = document.getElementById('phoneRightSvg');
+const energySvg = document.getElementById('energySvg');
+const krocsSvg = document.getElementById('krocsSvg');
+const gameShopList = document.getElementById('gameShopList');
+const incomeWave = document.getElementById('incomeWave');
 
-/* --- Запуск игры после оформления --- */
+/* --- Запуск игры --- */
 function startGame() {
     shopScreen.classList.add('hidden');
     gameScreen.classList.remove('hidden');
     subtitle.textContent = 'Фарми монеты и иди домой!';
-    gameCoins = 0;
+    gameCoins = balance; // перенос остатка
     updateGameBalance();
     startCoinTimer();
+    renderGameShop();
 }
 
-/* --- Обновление баланса в игре --- */
+/* --- Обновление баланса --- */
 function updateGameBalance() {
     balanceEl.textContent = Math.floor(gameCoins);
-    goHomeBtn.disabled = gameCoins < 9000;
+    goHomeBtn.disabled = gameCoins < (stage === 1 ? 9000 : 30000);
+    goHomeBtn.textContent = `ПОЙТИ ДОМОЙ — ${stage === 1 ? 9000 : 30000}`;
 }
 
-/* --- Таймер начисления монет --- */
+/* --- Таймер дохода --- */
 function startCoinTimer() {
     if (window._coinTimer) clearInterval(window._coinTimer);
     window._coinTimer = setInterval(() => {
-        const base = 1;
-        const total = base * energyMultiplier * krocsMultiplier * berserkMultiplier;
+        const total = passiveIncomeMult * energyMultiplier * krocsMultiplier * berserkMultiplier;
         gameCoins += total;
         updateGameBalance();
         spawnCoinVisual();
+        triggerIncomeWave();
     }, coinInterval);
 }
 
-/* --- Визуал: монетка всплывает --- */
+/* --- Визуал монеты --- */
 function spawnCoinVisual() {
     const el = document.createElement('div');
     el.className = 'floating-coin';
@@ -479,56 +519,127 @@ function spawnCoinVisual() {
     setTimeout(() => el.remove(), 900);
 }
 
+/* --- Волна дохода --- */
+function triggerIncomeWave() {
+    incomeWave.classList.remove('animate');
+    void incomeWave.offsetWidth;
+    incomeWave.classList.add('animate');
+}
+
+/* --- Искры при клике --- */
+function spawnSparks(x, y) {
+    for (let i = 0; i < 6; i++) {
+        const s = document.createElement('div');
+        s.className = 'spark';
+        const angle = Math.random() * Math.PI * 2;
+        const dist = 20 + Math.random() * 40;
+        s.style.left = x + 'px';
+        s.style.top = y + 'px';
+        s.style.background = i % 2 ? '#ffe066' : '#ff8a00';
+        s.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+        s.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+        document.body.appendChild(s);
+        setTimeout(() => s.remove(), 600);
+    }
+}
+
 /* --- Кликер --- */
-clickerBtn.addEventListener('click', () => {
-    gameCoins += clickValue;
+clickerBtn.addEventListener('click', (e) => {
+    let add = clickValue;
+    if (doubleClick) add *= 2;
+    gameCoins += add;
     updateGameBalance();
     spawnCoinVisual();
+    spawnSparks(e.clientX, e.clientY);
 });
 
-/* --- Баф: Второй телефон (100 монет) --- */
+/* --- Магазин в игре --- */
+function renderGameShop() {
+    gameShopList.innerHTML = '';
+    PRODUCTS.forEach(p => {
+        const item = document.createElement('div');
+        item.className = 'game-shop-item';
+        item.innerHTML = `
+            <span class="name">${p.emoji} ${p.name} — <small>${p.desc}</small></span>
+            <span class="price">${p.price}</span>
+            <button class="btn-game-buy" data-id="${p.id}">Купить</button>
+        `;
+        gameShopList.appendChild(item);
+    });
+    document.querySelectorAll('.btn-game-buy').forEach(btn => {
+        btn.addEventListener('click', () => buyPassive(Number(btn.dataset.id)));
+    });
+}
+
+function buyPassive(id) {
+    const product = PRODUCTS.find(p => p.id === id);
+    if (!product) return;
+    if (product.price > gameCoins) { showToast('Недостаточно монет!'); return; }
+    gameCoins -= product.price;
+    updateGameBalance();
+
+    // Применяем пассивку
+    if (product.passive === 'income') {
+        passiveIncomeMult += product.value;
+    } else if (product.passive === 'clickMult') {
+        clickValue *= product.value;
+    } else if (product.passive === 'clickAdd') {
+        clickValue += product.value;
+    } else if (product.passive === 'doubleClick') {
+        doubleClick = true;
+    } else if (product.passive === 'secondManager') {
+        worker2El.style.display = 'block';
+        passiveIncomeMult += 1; // второй менеджер тоже фармит
+    }
+
+    // Отмечаем купленное
+    const btn = document.querySelector(`.btn-game-buy[data-id="${id}"]`);
+    if (btn) { btn.disabled = true; btn.textContent = 'Куплено'; }
+
+    clickerBtn.textContent = `+${clickValue.toFixed(1)} монеты`;
+    clickerHint.textContent = `Клик: +${clickValue.toFixed(1)}. Пассивный множитель: x${passiveIncomeMult.toFixed(2)}`;
+    showToast(`Куплено: ${product.name}`);
+}
+
+/* --- Баф: Второй телефон --- */
 buffPhone.addEventListener('click', () => {
     if (gameCoins < 100) return showToast('Недостаточно монет!');
     gameCoins -= 100;
-    phoneRightEl.style.display = 'block';
+    phoneRightSvg.style.display = 'block';
     coinInterval = 5000;
     startCoinTimer();
     updateGameBalance();
-    buffPhone.disabled = true;
-    buffPhone.textContent = 'Куплено';
+    buffPhone.disabled = true; buffPhone.textContent = 'Куплено';
     showToast('Второй телефон! Монета каждые 5 сек.');
 });
 
-/* --- Баф: Энергетик (110 монет) --- */
+/* --- Баф: Энергетик --- */
 buffEnergy.addEventListener('click', () => {
     if (gameCoins < 110) return showToast('Недостаточно монет!');
     gameCoins -= 110;
-    energyEl.style.display = 'block';
+    energySvg.style.display = 'block';
     energyMultiplier = 1.15;
     updateGameBalance();
-    buffEnergy.disabled = true;
-    buffEnergy.textContent = 'Куплено';
-    showToast('Энергетик! Монета на 15% быстрее.');
+    buffEnergy.disabled = true; buffEnergy.textContent = 'Куплено';
+    showToast('Энергетик! +15% к пассиву.');
 });
 
-/* --- Баф: Кроксы (200 монет) --- */
+/* --- Баф: Кроксы --- */
 buffKrocs.addEventListener('click', () => {
     if (gameCoins < 200) return showToast('Недостаточно монет!');
     gameCoins -= 200;
-    krocsEl.style.display = 'block';
+    krocsSvg.style.display = 'block';
     krocsMultiplier = 1.1;
     updateGameBalance();
-    buffKrocs.disabled = true;
-    buffKrocs.textContent = 'Куплено';
+    buffKrocs.disabled = true; buffKrocs.textContent = 'Куплено';
     showToast('Кроксы! +10% к фарму.');
 });
 
-/* --- Баф: Сигаретка (5 монет, берсерк 30 сек, КД 3 мин) --- */
+/* --- Баф: Сигаретка --- */
 buffSmoke.addEventListener('click', () => {
     if (smokeCooldown) return showToast('Сигаретка на перекуре...');
     if (gameCoins < 5) return showToast('Недостаточно монет!');
-    gameCoins -= 5;
-    updateGameBalance();
+    gameCoins -= 5; updateGameBalance();
 
     workerEl.classList.add('smoking');
     berserkMultiplier = 1.5;
@@ -547,13 +658,10 @@ buffSmoke.addEventListener('click', () => {
     smokeCooldown = true;
     buffSmoke.disabled = true;
     buffSmoke.textContent = 'КД 3:00';
-
-    // Таймер КД 3 минуты
     let cd = 180;
     const cdTimer = setInterval(() => {
         cd--;
-        const m = Math.floor(cd / 60);
-        const s = cd % 60;
+        const m = Math.floor(cd / 60), s = cd % 60;
         buffSmoke.textContent = `КД ${m}:${String(s).padStart(2, '0')}`;
         if (cd <= 0) {
             clearInterval(cdTimer);
@@ -564,54 +672,36 @@ buffSmoke.addEventListener('click', () => {
     }, 1000);
 });
 
-/* --- Баф: Кофе (прокачка клика) --- */
+/* --- Баф: Кофе --- */
 buffCoffee.addEventListener('click', () => {
     if (gameCoins < coffeePrice) return showToast('Недостаточно монет!');
     gameCoins -= coffeePrice;
     coffeeLevel++;
     clickValue = 0.1 * coffeeLevel;
     coffeePrice = Math.round(coffeePrice * 1.2);
-    coffeePriceEl.textContent = coffeePrice + ' монет';
+    coffeePriceEl.textContent = coffeePrice;
     clickerBtn.textContent = `+${clickValue.toFixed(1)} монеты`;
-    clickerHint.textContent = `Уровень кофе: ${coffeeLevel}. Клик даёт +${clickValue.toFixed(1)} монет.`;
+    clickerHint.textContent = `Уровень кофе: ${coffeeLevel}. Клик: +${clickValue.toFixed(1)}`;
     updateGameBalance();
-    showToast(`Кофе ур. ${coffeeLevel}! Клик +${clickValue.toFixed(1)}`);
+    showToast(`Кофе ур. ${coffeeLevel}!`);
 });
 
 /* =========================================================
-   КНОПКА «ПОЙТИ ДОМОЙ»
-   ========================================================= */
-
-/* =========================================================
-   ЗАКРЫТИЕ МОДАЛКИ (переопределяем поведение)
-   ========================================================= */
-modalClose.addEventListener('click', () => {
-    closeModal();
-});
-
-/* =========================================================
-   СНЕГ НА CANVAS
+   СНЕГ
    ========================================================= */
 const canvas = document.getElementById('snow');
 const ctx = canvas.getContext('2d');
 let flakes = [];
-let W = 0;
-let H = 0;
+let W = 0, H = 0;
 
-function resizeCanvas() {
-    W = canvas.width = window.innerWidth;
-    H = canvas.height = window.innerHeight;
-}
-
+function resizeCanvas() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
 function createFlakes() {
     flakes = [];
     const count = Math.floor((window.innerWidth * window.innerHeight) / 26000);
     const total = Math.max(25, Math.min(90, count));
-
     for (let i = 0; i < total; i++) {
         flakes.push({
-            x: Math.random() * W,
-            y: Math.random() * H,
+            x: Math.random() * W, y: Math.random() * H,
             r: 1 + Math.random() * 3.5,
             speedY: 0.4 + Math.random() * 1.1,
             speedX: (Math.random() - 0.5) * 0.6,
@@ -621,21 +711,18 @@ function createFlakes() {
         });
     }
 }
-
 function drawSnow() {
     ctx.clearRect(0, 0, W, H);
     for (const f of flakes) {
         f.y += f.speedY;
         f.drift += f.driftSpeed;
         f.x += f.speedX + Math.sin(f.drift) * 0.4;
-
         if (f.y > H + 10) { f.y = -10; f.x = Math.random() * W; }
         if (f.x < -10) f.x = W + 10;
         if (f.x > W + 10) f.x = -10;
-
         ctx.beginPath();
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
+        ctx.fillStyle = `rgba(255,255,255,${f.opacity})`;
         ctx.shadowColor = 'rgba(255,255,255,0.6)';
         ctx.shadowBlur = 6;
         ctx.fill();
@@ -643,23 +730,39 @@ function drawSnow() {
     }
     requestAnimationFrame(drawSnow);
 }
-
-window.addEventListener('resize', () => {
-    resizeCanvas();
-    createFlakes();
-});
-
-resizeCanvas();
-createFlakes();
-drawSnow();
+window.addEventListener('resize', () => { resizeCanvas(); createFlakes(); });
+resizeCanvas(); createFlakes(); drawSnow();
 
 /* =========================================================
-   ОФОРМЛЕНИЕ ЗАКАЗА (переопределяем кнопку)
+   ОФОРМЛЕНИЕ ЗАКАЗА
    ========================================================= */
- checkoutBtn.addEventListener('click', () => {
+let modalAction = null;
+let stage = 1;
+
+checkoutBtn.addEventListener('click', () => {
     if (cart.length === 0) return;
     openModal('ГОТОВО!', 'Ваш идеальный боец собран!', 'В ПЕРЕД!');
+    modalAction = 'startGame';
     launchConfetti();
+});
+
+modalClose.addEventListener('click', () => {
+    closeModal();
+    if (modalAction === 'startGame') {
+        modalAction = null;
+        // Применяем пассивки из корзины
+        cart.forEach(id => {
+            const p = PRODUCTS.find(pr => pr.id === id);
+            if (!p) return;
+            if (p.passive === 'income') passiveIncomeMult += p.value;
+            else if (p.passive === 'clickMult') clickValue *= p.value;
+            else if (p.passive === 'clickAdd') clickValue += p.value;
+            else if (p.passive === 'doubleClick') doubleClick = true;
+            else if (p.passive === 'secondManager') worker2El.style.display = 'block';
+        });
+        cart = [];
+        startGame();
+    }
 });
 
 function launchConfetti() {
@@ -680,42 +783,35 @@ function launchConfetti() {
 }
 
 /* =========================================================
-   ИНИЦИАЛИЗАЦИЯ МАГАЗИНА
+   КНОПКА «ПОЙТИ ДОМОЙ» (две стадии)
+   ========================================================= */
+goHomeBtn.addEventListener('click', () => {
+    if (stage === 1) {
+        if (gameCoins < 9000) return showToast('Нужно 9000 монет!');
+        gameCoins -= 9000;
+        updateGameBalance();
+        openModal('А ты звоночки добил?', 'Нужно заработать ещё 30 000 монет!', 'ЛАДНО');
+        modalAction = 'stage2';
+    } else {
+        if (gameCoins < 30000) return showToast('Нужно 30 000 монет!');
+        gameCoins -= 30000;
+        updateGameBalance();
+        openModal('ПОЗДРАВЛЯЕМ!', 'Можете идти домой.', 'ЗАКРЫТЬ');
+    }
+});
+
+modalClose.addEventListener('click', () => {
+    if (modalAction === 'stage2') {
+        modalAction = null;
+        stage = 2;
+        updateGameBalance();
+        showToast('Вторая стадия: нужно 30 000 монет!');
+    }
+});
+
+/* =========================================================
+   ИНИЦИАЛИЗАЦИЯ
    ========================================================= */
 renderProducts();
 renderCart();
 updateBalance();
-
-/* --- Поведение кнопки модалки до старта игры --- */
-let modalAction = null;
-modalClose.addEventListener('click', () => {
-    closeModal();
-    if (modalAction === 'startGame') {
-        modalAction = null;
-        startGame();
-    } else if (modalAction === 'goHome') {
-        modalAction = null;
-    }
-});
-
-/* --- Переопределяем открытие модалки при оформлении --- */
-// Удаляем старый обработчик не можем, поэтому просто меняем поведение:
-// при клике на «Оформить» открываем модалку с текстом и после закрытия запускаем игру
-checkoutBtn.addEventListener('click', () => {
-    if (cart.length === 0) return;
-    openModal('ГОТОВО!', 'Ваш идеальный боец собран!', 'В ПЕРЕД!');
-    modalAction = 'startGame';
-    launchConfetti();
-});
-
-/* --- Поведение кнопки «Пойти домой» --- */
-goHomeBtn.addEventListener('click', () => {
-    if (gameCoins < 9000) return showToast('Нужно 9000 монет!');
-    gameCoins -= 9000;
-    updateGameBalance();
-    openModal('ПОЗДРАВЛЯЕМ!', 'Можете идти домой.', 'ЗАКРЫТЬ');
-    modalAction = 'goHome';
-});
-</script>
-</body>
-</html>
