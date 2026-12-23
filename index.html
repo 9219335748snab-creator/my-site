@@ -1,151 +1,884 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>АНЯ ПРОДАЙ ГАРАНТ</title>
-    <style>
-        body {
-            margin: 0;
-            padding: 0;
-            height: 100vh;
-            background: #1e3a8a;
-            overflow: hidden;
-            font-family: Arial, sans-serif;
-            position: relative;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ОТДЕЛ ПРОДАЖ — Игровой магазин</title>
 
-        #runaway {
-            position: absolute;
-            cursor: pointer;
-            user-select: none;
-            will-change: left, top;
-            transition: left 0.9s cubic-bezier(0.25, 0.8, 0.25, 1),
-                        top 0.9s cubic-bezier(0.25, 0.8, 0.25, 1);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
+<!-- Шрифты: Rubik для основного текста, Press Start 2P для игрового акцента -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
 
-        #runaway img {
-            width: 200px;
-            height: auto;
-            border-radius: 16px;
-            box-shadow: 0 8px 30px rgba(0,0,0,0.4);
-            display: block;
-        }
+<style>
+    /* ---------- База ---------- */
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
 
-        #runaway .label {
-            margin-top: 8px;
-            color: white;
-            font-weight: bold;
-            font-size: 18px;
-            text-align: center;
-            white-space: nowrap;
-            /* белый шрифт с чёрной обводкой */
-            text-shadow:
-                -2px -2px 0 #000,
-                 2px -2px 0 #000,
-                -2px  2px 0 #000,
-                 2px  2px 0 #000,
-                 0px  0px 6px #000;
-        }
+    body {
+        font-family: 'Rubik', Arial, sans-serif;
+        font-size: 18px;
+        line-height: 1.4;
+        color: #fff;
+        min-height: 100vh;
+        /* Насыщенный красный градиент */
+        background: linear-gradient(160deg, #3a0000 0%, #8b0000 45%, #d40000 100%);
+        background-attachment: fixed;
+        overflow-x: hidden;
+        position: relative;
+    }
 
-        #message {
-            color: white;
-            font-size: 28px;
-            font-weight: bold;
-            text-align: center;
+    /* Canvas для снега: поверх фона, под контентом */
+    #snow {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    /* ---------- Шапка ---------- */
+    .header {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        padding: 28px 32px 10px;
+    }
+
+    .title-block {
+        text-align: center;
+        flex: 1 1 auto;
+    }
+
+    .banner {
+        font-family: 'Press Start 2P', 'Rubik', monospace;
+        font-size: clamp(20px, 4vw, 38px);
+        letter-spacing: 2px;
+        color: #ffe066;
+        text-shadow:
+            0 0 8px #ffcc00,
+            3px 3px 0 #7a0000,
+            6px 6px 0 rgba(0,0,0,0.35);
+        animation: bannerPulse 2.5s ease-in-out infinite;
+    }
+
+    @keyframes bannerPulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.03); }
+    }
+
+    .subtitle {
+        margin-top: 10px;
+        font-size: clamp(16px, 2vw, 20px);
+        color: #ffd6d6;
+        text-shadow: 0 2px 6px rgba(0,0,0,0.6);
+    }
+
+    /* Блок баланса */
+    .balance-box {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: rgba(0,0,0,0.35);
+        border: 2px solid #ffb300;
+        border-radius: 18px;
+        padding: 14px 22px;
+        box-shadow: 0 6px 18px rgba(0,0,0,0.4), inset 0 0 18px rgba(255,190,0,0.15);
+    }
+
+    .coin-icon {
+        font-size: 32px;
+        filter: drop-shadow(0 0 6px #ffcc00);
+        animation: coinSpin 3s linear infinite;
+    }
+
+    @keyframes coinSpin {
+        0% { transform: rotateY(0deg); }
+        100% { transform: rotateY(360deg); }
+    }
+
+    .balance-value {
+        font-family: 'Press Start 2P', monospace;
+        font-size: 22px;
+        color: #ffe066;
+        text-shadow: 0 0 8px #ffbb00;
+        white-space: nowrap;
+    }
+
+    .balance-label {
+        font-size: 14px;
+        color: #ffd6d6;
+        display: block;
+        margin-top: 4px;
+    }
+
+    /* ---------- Основная сетка: товары + корзина ---------- */
+    .layout {
+        position: relative;
+        z-index: 2;
+        display: grid;
+        grid-template-columns: 1fr 340px;
+        gap: 26px;
+        padding: 16px 32px 50px;
+        max-width: 1300px;
+        margin: 0 auto;
+    }
+
+    /* Сетка товаров */
+    .products {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 20px;
+        align-content: start;
+    }
+
+    .card {
+        background: linear-gradient(160deg, #fff4e6, #ffd9b3);
+        color: #3a0000;
+        border-radius: 18px;
+        padding: 18px 18px 20px;
+        box-shadow: 0 8px 0 #7a0000, 0 12px 24px rgba(0,0,0,0.35);
+        border: 3px solid #ffb300;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+        animation: cardIn 0.45s backwards;
+    }
+
+    @keyframes cardIn {
+        from { opacity: 0; transform: translateY(18px) scale(0.96); }
+        to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .card:hover {
+        transform: translateY(-6px) scale(1.03);
+        box-shadow: 0 10px 0 #7a0000, 0 18px 32px rgba(255,200,0,0.35);
+        filter: brightness(1.04);
+    }
+
+    .card-emoji {
+        font-size: 40px;
+        text-align: center;
+        line-height: 1;
+        filter: drop-shadow(0 3px 4px rgba(0,0,0,0.25));
+    }
+
+    .card-title {
+        font-size: 19px;
+        font-weight: 700;
+        text-align: center;
+        min-height: 52px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .card-price {
+        text-align: center;
+        font-size: 20px;
+        font-weight: 900;
+        color: #b30000;
+        text-shadow: 0 1px 0 #fff;
+    }
+
+    .btn-add {
+        margin-top: auto;
+        border: none;
+        border-radius: 14px;
+        padding: 12px 14px;
+        font-family: 'Rubik', sans-serif;
+        font-size: 18px;
+        font-weight: 700;
+        color: #fff;
+        background: linear-gradient(180deg, #ff5a5a, #c40000);
+        box-shadow: 0 5px 0 #7a0000, 0 8px 16px rgba(0,0,0,0.3);
+        cursor: pointer;
+        transition: transform 0.1s, box-shadow 0.1s, filter 0.15s;
+    }
+
+    .btn-add:hover:not(:disabled) {
+        filter: brightness(1.1);
+    }
+
+    .btn-add:active:not(:disabled) {
+        transform: translateY(4px);
+        box-shadow: 0 1px 0 #7a0000, 0 3px 8px rgba(0,0,0,0.3);
+    }
+
+    .btn-add:disabled {
+        background: linear-gradient(180deg, #999, #666);
+        box-shadow: 0 5px 0 #444;
+        cursor: not-allowed;
+        opacity: 0.75;
+    }
+
+    /* ---------- Корзина ---------- */
+    .cart {
+        position: sticky;
+        top: 18px;
+        align-self: start;
+        background: rgba(30, 0, 0, 0.72);
+        border: 3px solid #ffb300;
+        border-radius: 20px;
+        padding: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5), inset 0 0 24px rgba(255,180,0,0.08);
+        backdrop-filter: blur(4px);
+    }
+
+    .cart h2 {
+        font-family: 'Press Start 2P', monospace;
+        font-size: 15px;
+        color: #ffe066;
+        text-align: center;
+        margin-bottom: 14px;
+        text-shadow: 0 0 8px #ffbb00;
+    }
+
+    .cart-list {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        max-height: 280px;
+        overflow-y: auto;
+        margin-bottom: 14px;
+        padding-right: 4px;
+    }
+
+    .cart-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 10px;
+        padding: 8px 10px;
+        font-size: 15px;
+    }
+
+    .cart-item-name {
+        flex: 1;
+        color: #fff;
+    }
+
+    .cart-item-price {
+        color: #ffe066;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .btn-remove {
+        background: none;
+        border: none;
+        color: #ff6b6b;
+        font-size: 20px;
+        cursor: pointer;
+        line-height: 1;
+        padding: 2px 4px;
+        border-radius: 6px;
+        transition: background 0.15s, color 0.15s;
+    }
+
+    .btn-remove:hover {
+        background: rgba(255, 80, 80, 0.25);
+        color: #fff;
+    }
+
+    .cart-empty {
+        color: #ffb3b3;
+        text-align: center;
+        font-size: 15px;
+        padding: 12px 0;
+    }
+
+    .cart-totals {
+        border-top: 2px dashed rgba(255, 200, 0, 0.4);
+        padding-top: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 17px;
+    }
+
+    .cart-row {
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .cart-row strong {
+        color: #ffe066;
+    }
+
+    .btn-checkout {
+        margin-top: 16px;
+        width: 100%;
+        border: none;
+        border-radius: 16px;
+        padding: 16px;
+        font-family: 'Press Start 2P', monospace;
+        font-size: 14px;
+        color: #3a0000;
+        background: linear-gradient(180deg, #ffe066, #ffb300);
+        box-shadow: 0 6px 0 #a66a00, 0 10px 20px rgba(0,0,0,0.35);
+        cursor: pointer;
+        transition: transform 0.1s, box-shadow 0.1s, filter 0.15s;
+    }
+
+    .btn-checkout:hover:not(:disabled) {
+        filter: brightness(1.07);
+    }
+
+    .btn-checkout:active:not(:disabled) {
+        transform: translateY(4px);
+        box-shadow: 0 2px 0 #a66a00;
+    }
+
+    .btn-checkout:disabled {
+        background: linear-gradient(180deg, #888, #555);
+        box-shadow: 0 6px 0 #333;
+        color: #ddd;
+        cursor: not-allowed;
+    }
+
+    /* ---------- Всплывающее сообщение ---------- */
+    .toast {
+        position: fixed;
+        left: 50%;
+        bottom: 34px;
+        transform: translateX(-50%) translateY(30px);
+        background: #2a0000;
+        color: #ffd6d6;
+        border: 2px solid #ff4d4d;
+        border-radius: 14px;
+        padding: 14px 26px;
+        font-size: 18px;
+        font-weight: 700;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.5), 0 0 18px rgba(255,80,80,0.4);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s ease, transform 0.25s ease;
+        z-index: 50;
+    }
+
+    .toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+
+    /* ---------- Модальное окно ---------- */
+    .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.72);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease;
+        z-index: 100;
+    }
+
+    .modal-overlay.open {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .modal {
+        position: relative;
+        background: linear-gradient(160deg, #ffcf33, #ff8a00);
+        border: 4px solid #fff3b0;
+        border-radius: 26px;
+        padding: 42px 48px;
+        text-align: center;
+        max-width: 480px;
+        width: 100%;
+        box-shadow: 0 18px 50px rgba(0,0,0,0.6), 0 0 40px rgba(255, 200, 0, 0.55);
+        transform: scale(0.8);
+        transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .modal-overlay.open .modal {
+        transform: scale(1);
+    }
+
+    .modal-title {
+        font-family: 'Press Start 2P', monospace;
+        font-size: clamp(28px, 6vw, 44px);
+        color: #7a0000;
+        text-shadow: 0 3px 0 #fff, 0 0 18px #ffea00;
+        margin-bottom: 18px;
+    }
+
+    .modal-text {
+        font-size: 19px;
+        color: #4a0000;
+        font-weight: 500;
+        margin-bottom: 26px;
+    }
+
+    .btn-modal {
+        border: none;
+        border-radius: 16px;
+        padding: 14px 34px;
+        font-family: 'Rubik', sans-serif;
+        font-size: 18px;
+        font-weight: 700;
+        color: #fff;
+        background: linear-gradient(180deg, #ff5a5a, #c40000);
+        box-shadow: 0 5px 0 #7a0000;
+        cursor: pointer;
+        transition: transform 0.1s, box-shadow 0.1s;
+    }
+
+    .btn-modal:active {
+        transform: translateY(3px);
+        box-shadow: 0 2px 0 #7a0000;
+    }
+
+    /* Конфетти (простые элементы) */
+    .confetti {
+        position: absolute;
+        width: 10px;
+        height: 16px;
+        border-radius: 2px;
+        pointer-events: none;
+        animation: confettiFall linear forwards;
+    }
+
+    @keyframes confettiFall {
+        to {
+            transform: translateY(140vh) rotate(720deg);
             opacity: 0;
-            transition: opacity 0.5s;
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            white-space: nowrap;
-            text-shadow: 0 0 12px #000, 2px 2px 0 #000;
-            pointer-events: none;
+        }
+    }
+
+    /* ---------- Адаптивность ---------- */
+    @media (max-width: 900px) {
+        .layout {
+            grid-template-columns: 1fr;
+            padding: 16px 18px 40px;
         }
 
-        .bunny {
-            position: absolute;
-            font-size: 36px;
-            opacity: 0.7;
-            pointer-events: none;
-            will-change: transform;
+        .cart {
+            position: static;
+            order: 2;
         }
-    </style>
+
+        .header {
+            padding: 20px 18px 6px;
+            justify-content: center;
+        }
+
+        .balance-box {
+            order: -1;
+        }
+    }
+
+    @media (max-width: 520px) {
+        .products {
+            grid-template-columns: 1fr;
+        }
+
+        .card-title {
+            min-height: auto;
+        }
+
+        .modal {
+            padding: 30px 24px;
+        }
+    }
+</style>
 </head>
 <body>
 
-    <div id="runaway">
-        <img src="image.png" alt="АНЯ ПРОДАЙ ГАРАНТ">
-        <div class="label">АНЯ ПРОДАЙ ГАРАНТ</div>
+<!-- Снег на фоне -->
+<canvas id="snow"></canvas>
+
+<!-- Шапка -->
+<header class="header">
+    <div class="title-block">
+        <div class="banner">ОТДЕЛ ПРОДАЖ</div>
+        <div class="subtitle">У вас 100 монет, соберите своего идеального бойца</div>
     </div>
 
-    <div id="message">Молодец, но это не гарант</div>
+    <div class="balance-box">
+        <span class="coin-icon">🪙</span>
+        <div>
+            <span class="balance-value" id="balanceValue">100</span>
+            <span class="balance-label">монет</span>
+        </div>
+    </div>
+</header>
 
-    <script>
-        const runaway = document.getElementById('runaway');
-        const message = document.getElementById('message');
-        let caught = false;
+<!-- Основной контент -->
+<main class="layout">
+    <section class="products" id="products"></section>
 
-        // Начальная позиция
-        runaway.style.left = '100px';
-        runaway.style.top = '100px';
+    <aside class="cart">
+        <h2>КОРЗИНА</h2>
+        <ul class="cart-list" id="cartList"></ul>
 
-        function moveRunaway() {
-            if (caught) return;
-            const maxX = window.innerWidth - 250;
-            const maxY = window.innerHeight - 280;
-            const x = Math.random() * Math.max(0, maxX);
-            const y = Math.random() * Math.max(0, maxY);
-            runaway.style.left = x + 'px';
-            runaway.style.top = y + 'px';
-        }
+        <div class="cart-totals">
+            <div class="cart-row">
+                <span>Сумма:</span>
+                <strong id="cartTotal">0</strong>
+            </div>
+            <div class="cart-row">
+                <span>Остаток:</span>
+                <strong id="cartRemaining">100</strong>
+            </div>
+        </div>
 
-        runaway.addEventListener('mouseenter', moveRunaway);
-        runaway.addEventListener('click', () => {
-            caught = true;
-            runaway.style.opacity = '0';
-            runaway.style.pointerEvents = 'none';
-            message.style.opacity = '1';
+        <button class="btn-checkout" id="checkoutBtn" disabled>ОФОРМИТЬ</button>
+    </aside>
+</main>
+
+<!-- Всплывающее сообщение -->
+<div class="toast" id="toast">Недостаточно монет!</div>
+
+<!-- Модальное окно -->
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+        <div class="modal-title">ГОТОВО!</div>
+        <div class="modal-text">Ваш идеальный боец собран!</div>
+        <button class="btn-modal" id="modalClose">ИГРАТЬ СНОВА</button>
+    </div>
+</div>
+
+<script>
+/* =========================================================
+   ДАННЫЕ ТОВАРОВ
+   ========================================================= */
+const PRODUCTS = [
+    { id: 1,  name: '8 перекуров',                          price: 20,  emoji: '🚬' },
+    { id: 2,  name: '30 минут рислов',                      price: 20,  emoji: '📊' },
+    { id: 3,  name: 'Обед',                                 price: 15,  emoji: '🍔' },
+    { id: 4,  name: '25 целевых звонков',                   price: 90,  emoji: '📞' },
+    { id: 5,  name: '3 продажи',                            price: 40,  emoji: '💰' },
+    { id: 6,  name: 'Сходить в КБ',                         price: 5,   emoji: '🏦' },
+    { id: 7,  name: 'Заявка с авито',                       price: 60,  emoji: '📥' },
+    { id: 8,  name: '1 отзыв с авито',                      price: 70,  emoji: '⭐' },
+    { id: 9,  name: 'Выклянчить скидку на доставку у логиста', price: 5, emoji: '🚚' },
+    { id: 10, name: 'Опоздать на 3 минуты',                 price: 15,  emoji: '⏰' },
+    { id: 11, name: '5-ти минутки не будет',                price: 120, emoji: '🚫' }
+];
+
+const START_BALANCE = 100;
+
+let balance = START_BALANCE;
+let cart = []; // массив id товаров
+
+/* =========================================================
+   DOM-ЭЛЕМЕНТЫ
+   ========================================================= */
+const productsEl   = document.getElementById('products');
+const cartListEl   = document.getElementById('cartList');
+const balanceEl    = document.getElementById('balanceValue');
+const totalEl      = document.getElementById('cartTotal');
+const remainingEl  = document.getElementById('cartRemaining');
+const checkoutBtn  = document.getElementById('checkoutBtn');
+const toastEl      = document.getElementById('toast');
+const modalOverlay = document.getElementById('modalOverlay');
+const modalClose   = document.getElementById('modalClose');
+
+/* =========================================================
+   ОТРИСОВКА КАРТОЧЕК ТОВАРОВ
+   ========================================================= */
+function renderProducts() {
+    productsEl.innerHTML = '';
+
+    PRODUCTS.forEach((p, index) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.style.animationDelay = (index * 0.04) + 's';
+
+        card.innerHTML = `
+            <div class="card-emoji">${p.emoji}</div>
+            <div class="card-title">${p.name}</div>
+            <div class="card-price">${p.price} монет</div>
+            <button class="btn-add" data-id="${p.id}">Добавить</button>
+        `;
+
+        productsEl.appendChild(card);
+    });
+
+    // Вешаем обработчики на кнопки
+    document.querySelectorAll('.btn-add').forEach(btn => {
+        btn.addEventListener('click', () => addToCart(Number(btn.dataset.id)));
+    });
+
+    updateButtonsState();
+}
+
+/* =========================================================
+   ДОБАВЛЕНИЕ В КОРЗИНУ
+   ========================================================= */
+function addToCart(id) {
+    const product = PRODUCTS.find(p => p.id === id);
+    if (!product) return;
+
+    if (product.price > balance) {
+        showToast('Недостаточно монет!');
+        return;
+    }
+
+    cart.push(id);
+    balance -= product.price;
+
+    renderCart();
+    updateBalance();
+    updateButtonsState();
+}
+
+/* =========================================================
+   УДАЛЕНИЕ ИЗ КОРЗИНЫ
+   ========================================================= */
+function removeFromCart(index) {
+    const id = cart[index];
+    const product = PRODUCTS.find(p => p.id === id);
+    if (!product) return;
+
+    balance += product.price;
+    cart.splice(index, 1);
+
+    renderCart();
+    updateBalance();
+    updateButtonsState();
+}
+
+/* =========================================================
+   ОТРИСОВКА КОРЗИНЫ
+   ========================================================= */
+function renderCart() {
+    cartListEl.innerHTML = '';
+
+    if (cart.length === 0) {
+        cartListEl.innerHTML = '<li class="cart-empty">Корзина пуста</li>';
+    } else {
+        cart.forEach((id, index) => {
+            const product = PRODUCTS.find(p => p.id === id);
+            if (!product) return;
+
+            const li = document.createElement('li');
+            li.className = 'cart-item';
+            li.innerHTML = `
+                <span class="cart-item-name">${product.emoji} ${product.name}</span>
+                <span class="cart-item-price">${product.price}</span>
+                <button class="btn-remove" title="Удалить">✕</button>
+            `;
+
+            li.querySelector('.btn-remove').addEventListener('click', () => removeFromCart(index));
+            cartListEl.appendChild(li);
         });
+    }
 
-        // --- Зайцы ---
-        const bunnyCount = 8;
-        const bunnies = [];
+    const total = cart.reduce((sum, id) => {
+        const p = PRODUCTS.find(pr => pr.id === id);
+        return sum + (p ? p.price : 0);
+    }, 0);
 
-        for (let i = 0; i < bunnyCount; i++) {
-            const el = document.createElement('div');
-            el.className = 'bunny';
-            el.textContent = '🐇';
-            document.body.appendChild(el);
-            bunnies.push({
-                el,
-                x: Math.random() * window.innerWidth,
-                y: Math.random() * window.innerHeight,
-                vx: (Math.random() - 0.5) * 2,
-                vy: (Math.random() - 0.5) * 2,
-                phase: Math.random() * Math.PI * 2
-            });
+    totalEl.textContent = total;
+    remainingEl.textContent = balance;
+
+    // Кнопка «Оформить» активна только если корзина не пуста
+    checkoutBtn.disabled = cart.length === 0;
+}
+
+/* =========================================================
+   ОБНОВЛЕНИЕ БАЛАНСА
+   ========================================================= */
+function updateBalance() {
+    balanceEl.textContent = balance;
+}
+
+/* =========================================================
+   БЛОКИРОВКА КНОПОК «ДОБАВИТЬ», ЕСЛИ НЕ ХВАТАЕТ МОНЕТ
+   ========================================================= */
+function updateButtonsState() {
+    document.querySelectorAll('.btn-add').forEach(btn => {
+        const id = Number(btn.dataset.id);
+        const product = PRODUCTS.find(p => p.id === id);
+        if (!product) return;
+
+        if (product.price > balance) {
+            btn.disabled = true;
+            btn.textContent = 'Мало монет';
+        } else {
+            btn.disabled = false;
+            btn.textContent = 'Добавить';
+        }
+    });
+}
+
+/* =========================================================
+   ВСПЛЫВАЮЩЕЕ СООБЩЕНИЕ
+   ========================================================= */
+let toastTimer = null;
+
+function showToast(text) {
+    toastEl.textContent = text;
+    toastEl.classList.add('show');
+
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+        toastEl.classList.remove('show');
+    }, 1800);
+}
+
+/* =========================================================
+   ОФОРМЛЕНИЕ ЗАКАЗА
+   ========================================================= */
+checkoutBtn.addEventListener('click', () => {
+    if (cart.length === 0) return;
+
+    openModal();
+    launchConfetti();
+});
+
+/* =========================================================
+   МОДАЛЬНОЕ ОКНО
+   ========================================================= */
+function openModal() {
+    modalOverlay.classList.add('open');
+}
+
+function closeModal() {
+    modalOverlay.classList.remove('open');
+
+    // Сброс после закрытия
+    cart = [];
+    balance = START_BALANCE;
+
+    renderCart();
+    updateBalance();
+    updateButtonsState();
+}
+
+modalClose.addEventListener('click', closeModal);
+
+// Закрытие по клику на фон
+modalOverlay.addEventListener('click', (e) => {
+    if (e.target === modalOverlay) {
+        closeModal();
+    }
+});
+
+/* =========================================================
+   ПРОСТОЕ КОНФЕТТИ
+   ========================================================= */
+function launchConfetti() {
+    const colors = ['#ffe066', '#ff5a5a', '#4ade80', '#60a5fa', '#f472b6', '#ffffff'];
+
+    for (let i = 0; i < 60; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti';
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.top = '-20px';
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDuration = (1.8 + Math.random() * 1.8) + 's';
+        piece.style.animationDelay = (Math.random() * 0.4) + 's';
+        piece.style.width = (6 + Math.random() * 8) + 'px';
+        piece.style.height = (10 + Math.random() * 10) + 'px';
+
+        document.body.appendChild(piece);
+
+        // Удаляем после завершения анимации
+        setTimeout(() => piece.remove(), 4200);
+    }
+}
+
+/* =========================================================
+   СНЕГ НА CANVAS
+   ========================================================= */
+const canvas = document.getElementById('snow');
+const ctx = canvas.getContext('2d');
+let flakes = [];
+let W = 0;
+let H = 0;
+
+function resizeCanvas() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+}
+
+function createFlakes() {
+    flakes = [];
+    // Немного снежинок, чтобы не грузить
+    const count = Math.floor((window.innerWidth * window.innerHeight) / 26000);
+    const total = Math.max(25, Math.min(90, count));
+
+    for (let i = 0; i < total; i++) {
+        flakes.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            r: 1 + Math.random() * 3.5,
+            speedY: 0.4 + Math.random() * 1.1,
+            speedX: (Math.random() - 0.5) * 0.6,
+            drift: Math.random() * Math.PI * 2,
+            driftSpeed: 0.008 + Math.random() * 0.012,
+            opacity: 0.35 + Math.random() * 0.55
+        });
+    }
+}
+
+function drawSnow() {
+    ctx.clearRect(0, 0, W, H);
+
+    for (const f of flakes) {
+        // Движение вниз
+        f.y += f.speedY;
+
+        // Плавное покачивание по горизонтали
+        f.drift += f.driftSpeed;
+        f.x += f.speedX + Math.sin(f.drift) * 0.4;
+
+        // Если снежинка ушла за низ — возвращаем наверх
+        if (f.y > H + 10) {
+            f.y = -10;
+            f.x = Math.random() * W;
         }
 
-        function animateBunnies() {
-            for (const b of bunnies) {
-                b.x += b.vx;
-                b.y += b.vy;
-                if (b.x < 0 || b.x > window.innerWidth - 40) b.vx *= -1;
-                if (b.y < 0 || b.y > window.innerHeight - 40) b.vy *= -1;
-                b.phase += 0.05;
-                const jump = Math.sin(b.phase) * 10;
-                b.el.style.transform = `translate(${b.x}px, ${b.y + jump}px)`;
-            }
-            requestAnimationFrame(animateBunnies);
-        }
+        // Если ушла за бок — заворачиваем
+        if (f.x < -10) f.x = W + 10;
+        if (f.x > W + 10) f.x = -10;
 
-        animateBunnies();
-    </script>
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
+        ctx.shadowColor = 'rgba(255,255,255,0.6)';
+        ctx.shadowBlur = 6;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+    }
 
-</body>
-</html>
+    requestAnimationFrame(drawSnow);
+}
+
+/* =========================================================
+   ИНИЦИАЛИЗАЦИЯ
+   ========================================================= */
+window.addEventListener('resize', () => {
+    resizeCanvas();
+    createFlakes();
+});
+
+resizeCanvas();
+createFlakes();
+drawSnow();
+
+renderProducts();
+renderCart();
+updateBalance();
