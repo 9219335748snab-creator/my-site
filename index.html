@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Нажми меня!</title>
+    <title>АНЯ ПРОДАЙ ГАРАНТ</title>
     <style>
         body {
             margin: 0;
@@ -38,9 +38,11 @@
             transform: translate(-50%, -50%);
             color: white;
             font-weight: bold;
-            font-size: 20px;
+            font-size: 18px;
+            text-align: center;
             text-shadow: 0 0 10px rgba(0,0,0,0.8);
             pointer-events: none;
+            white-space: nowrap;
         }
 
         #message {
@@ -53,6 +55,7 @@
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
+            white-space: nowrap;
         }
 
         .bunny {
@@ -67,11 +70,11 @@
 <body>
 
     <div id="runaway">
-        <img src="image.png" alt="Нажми меня">
-        <div class="label">НАЖМИ МЕНЯ</div>
+        <img src="image.png" alt="АНЯ ПРОДАЙ ГАРАНТ">
+        <div class="label">АНЯ ПРОДАЙ ГАРАНТ</div>
     </div>
 
-    <div id="message">Ты меня поймал! 🎉</div>
+    <div id="message">Молодец, но это не гарант</div>
 
     <script>
         const runaway = document.getElementById('runaway');
