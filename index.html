@@ -738,6 +738,95 @@ resizeCanvas(); createFlakes(); drawSnow();
    ========================================================= */
 let modalAction = null;
 let stage = 1;
+/* =========================================================
+   СОХРАНЕНИЕ СОСТОЯНИЯ (localStorage)
+   ========================================================= */
+const SAVE_KEY = 'salesDeptSave_v1';
+
+function saveState() {
+    const state = {
+        balance,
+        cart,
+        gameCoins,
+        passiveIncomeMult,
+        clickValue,
+        coffeeLevel,
+        coffeePrice,
+        energyMultiplier,
+        krocsMultiplier,
+        doubleClick,
+        stage,
+        boughtPassives: PRODUCTS
+            .filter(p => {
+                const btn = document.querySelector(`.btn-game-buy[data-id="${p.id}"]`);
+                return btn && btn.disabled;
+            })
+            .map(p => p.id),
+        buffPhoneBought: buffPhone.disabled,
+        buffEnergyBought: buffEnergy.disabled,
+        buffKrocsBought: buffKrocs.disabled,
+        worker2Visible: worker2El.style.display === 'block',
+        phoneRightVisible: phoneRightSvg.style.display === 'block',
+        energyVisible: energySvg.style.display === 'block',
+        krocsVisible: krocsSvg.style.display === 'block'
+    };
+    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+}
+
+function loadState() {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return false;
+    try {
+        const s = JSON.parse(raw);
+        balance = s.balance ?? START_BALANCE;
+        cart = s.cart ?? [];
+        gameCoins = s.gameCoins ?? 0;
+        passiveIncomeMult = s.passiveIncomeMult ?? 1;
+        clickValue = s.clickValue ?? 0.1;
+        coffeeLevel = s.coffeeLevel ?? 1;
+        coffeePrice = s.coffeePrice ?? 40;
+        energyMultiplier = s.energyMultiplier ?? 1;
+        krocsMultiplier = s.krocsMultiplier ?? 1;
+        doubleClick = s.doubleClick ?? false;
+        stage = s.stage ?? 1;
+
+        // Восстанавливаем купленные бафы
+        if (s.buffPhoneBought) {
+            buffPhone.disabled = true; buffPhone.textContent = 'Куплено';
+            phoneRightSvg.style.display = 'block';
+            coinInterval = 5000;
+        }
+        if (s.buffEnergyBought) {
+            buffEnergy.disabled = true; buffEnergy.textContent = 'Куплено';
+            energySvg.style.display = 'block';
+        }
+        if (s.buffKrocsBought) {
+            buffKrocs.disabled = true; buffKrocs.textContent = 'Куплено';
+            krocsSvg.style.display = 'block';
+        }
+        if (s.worker2Visible) worker2El.style.display = 'block';
+
+        // Восстанавливаем купленные пассивки
+        if (s.boughtPassives) {
+            s.boughtPassives.forEach(id => {
+                const btn = document.querySelector(`.btn-game-buy[data-id="${id}"]`);
+                if (btn) { btn.disabled = true; btn.textContent = 'Куплено'; }
+            });
+        }
+
+        clickerBtn.textContent = `+${clickValue.toFixed(1)} монеты`;
+        clickerHint.textContent = `Клик: +${clickValue.toFixed(1)}. Пассивный множитель: x${passiveIncomeMult.toFixed(2)}`;
+        coffeePriceEl.textContent = coffeePrice;
+        return true;
+    } catch (e) {
+        console.warn('Ошибка загрузки сохранения:', e);
+        return false;
+    }
+}
+
+// Автосохранение каждые 5 секунд
+setInterval(saveState, 5000);
+window.addEventListener('beforeunload', saveState);
 
 checkoutBtn.addEventListener('click', () => {
     if (cart.length === 0) return;
@@ -812,7 +901,19 @@ modalClose.addEventListener('click', () => {
 /* =========================================================
    ИНИЦИАЛИЗАЦИЯ
    ========================================================= */
+const loaded = loadState();
 renderProducts();
+renderCart();
+updateBalance();
+if (loaded && gameCoins > 0) {
+    // Если игра уже началась — показываем игровой экран
+    shopScreen.classList.add('hidden');
+    gameScreen.classList.remove('hidden');
+    subtitle.textContent = 'Фарми монеты и иди домой!';
+    startCoinTimer();
+    renderGameShop();
+}
+   renderProducts();
 renderCart();
 updateBalance();
 </script>
