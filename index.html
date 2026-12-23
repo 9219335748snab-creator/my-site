@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Нажми меня!</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            background: #1e3a8a; /* яркий синий */
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+            position: relative;
+        }
+
+        #runaway {
+            position: absolute;
+            cursor: pointer;
+            user-select: none;
+            will-change: left, top;
+            transition: left 0.9s cubic-bezier(0.25, 0.8, 0.25, 1),
+                        top 0.9s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        #runaway img {
+            width: 200px;
+            height: auto;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+        }
+
+        #runaway .label {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-weight: bold;
+            font-size: 20px;
+            text-shadow: 0 0 10px rgba(0,0,0,0.8);
+            pointer-events: none;
+        }
+
+        #message {
+            color: white;
+            font-size: 28px;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.5s;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .bunny {
+            position: absolute;
+            font-size: 36px;
+            opacity: 0.7;
+            pointer-events: none;
+            will-change: transform;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="runaway">
+        <img src="image.png" alt="Нажми меня">
+        <div class="label">НАЖМИ МЕНЯ</div>
+    </div>
+
+    <div id="message">Ты меня поймал! 🎉</div>
+
+    <script>
+        const runaway = document.getElementById('runaway');
+        const message = document.getElementById('message');
+        let caught = false;
+
+        // Начальная позиция картинки
+        runaway.style.left = '100px';
+        runaway.style.top = '100px';
+
+        // Плавное перемещение картинки-убегайки
+        function moveRunaway() {
+            if (caught) return;
+            const maxX = window.innerWidth - 220;
+            const maxY = window.innerHeight - 220;
+            const x = Math.random() * Math.max(0, maxX);
+            const y = Math.random() * Math.max(0, maxY);
+            runaway.style.left = x + 'px';
+            runaway.style.top = y + 'px';
+        }
+
+        runaway.addEventListener('mouseenter', moveRunaway);
+        runaway.addEventListener('click', () => {
+            caught = true;
+            runaway.style.opacity = '0';
+            runaway.style.pointerEvents = 'none';
+            message.style.opacity = '1';
+        });
+
+        // --- Зайцы на фоне ---
+        const bunnyCount = 8;
+        const bunnies = [];
+
+        for (let i = 0; i < bunnyCount; i++) {
+            const el = document.createElement('div');
+            el.className = 'bunny';
+            el.textContent = '🐇';
+            document.body.appendChild(el);
+            bunnies.push({
+                el,
+                x: Math.random() * window.innerWidth,
+                y: Math.random() * window.innerHeight,
+                vx: (Math.random() - 0.5) * 2,
+                vy: (Math.random() - 0.5) * 2,
+                phase: Math.random() * Math.PI * 2
+            });
+        }
+
+        function animateBunnies() {
+            for (const b of bunnies) {
+                b.x += b.vx;
+                b.y += b.vy;
+
+                // Отскок от краёв
+                if (b.x < 0 || b.x > window.innerWidth - 40) b.vx *= -1;
+                if (b.y < 0 || b.y > window.innerHeight - 40) b.vy *= -1;
+
+                // Плавное «прыгание»
+                b.phase += 0.05;
+                const jump = Math.sin(b.phase) * 10;
+
+                b.el.style.transform = `translate(${b.x}px, ${b.y + jump}px)`;
+            }
+            requestAnimationFrame(animateBunnies);
+        }
+
+        animateBunnies();
+    </script>
+
+</body>
+</html>
