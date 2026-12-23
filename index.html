@@ -656,6 +656,7 @@ drawSnow();
 /* =========================================================
    ОФОРМЛЕНИЕ ЗАКАЗА (переопределяем кнопку)
    ========================================================= */
+ checkoutBtn.addEventListener('click', () => {
     if (cart.length === 0) return;
     openModal('ГОТОВО!', 'Ваш идеальный боец собран!', 'В ПЕРЕД!');
     launchConfetti();
@@ -715,3 +716,6 @@ goHomeBtn.addEventListener('click', () => {
     openModal('ПОЗДРАВЛЯЕМ!', 'Можете идти домой.', 'ЗАКРЫТЬ');
     modalAction = 'goHome';
 });
+</script>
+</body>
+</html>
