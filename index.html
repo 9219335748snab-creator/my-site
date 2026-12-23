@@ -207,7 +207,6 @@
                 <button class="btn-buff" id="buffPhone">Купить</button>
             </div>
         </div>
-
         <div class="buff-card">
             <div class="buff-name">Энергетик</div>
             <div class="buff-desc">Пассивно: монета появляется на 15% быстрее.</div>
@@ -216,7 +215,6 @@
                 <button class="btn-buff" id="buffEnergy">Купить</button>
             </div>
         </div>
-
         <div class="buff-card">
             <div class="buff-name">Кроксы</div>
             <div class="buff-desc">+10% к скорости фарма монет.</div>
@@ -225,7 +223,6 @@
                 <button class="btn-buff" id="buffKrocs">Купить</button>
             </div>
         </div>
-
         <div class="buff-card">
             <div class="buff-name">Сигаретка</div>
             <div class="buff-desc">Берсерк: +50% к фарму на 30 сек. КД 3 мин.</div>
@@ -234,7 +231,6 @@
                 <button class="btn-buff" id="buffSmoke">Купить</button>
             </div>
         </div>
-
         <div class="buff-card">
             <div class="buff-name">Кофе</div>
             <div class="buff-desc">Усиливает клик. Ур. 1: +0.1, ур. 2: +0.2 и т.д. Цена растёт на 20%.</div>
@@ -416,7 +412,7 @@ function closeModal() {
 }
 
 /* =========================================================
-   ИГРА-ФАРМИЛКА
+   ИГРА-ФАРМИЛКА — ЛОГИКА
    ========================================================= */
 let gameCoins = 0;              // монеты в игре
 let coinInterval = 10000;       // 10 сек
@@ -428,7 +424,6 @@ let krocsMultiplier = 1;
 let berserkMultiplier = 1;
 let berserkTimeout = null;
 let smokeCooldown = false;
-let phoneRightBought = false;
 
 const workerEl = document.getElementById('worker');
 const clickerBtn = document.getElementById('clickerBtn');
@@ -445,4 +440,278 @@ const energyEl = document.getElementById('energyDrink');
 const krocsEl = document.getElementById('krocs');
 
 /* --- Запуск игры после оформления --- */
-function startGame()
+function startGame() {
+    shopScreen.classList.add('hidden');
+    gameScreen.classList.remove('hidden');
+    subtitle.textContent = 'Фарми монеты и иди домой!';
+    gameCoins = 0;
+    updateGameBalance();
+    startCoinTimer();
+}
+
+/* --- Обновление баланса в игре --- */
+function updateGameBalance() {
+    balanceEl.textContent = Math.floor(gameCoins);
+    goHomeBtn.disabled = gameCoins < 9000;
+}
+
+/* --- Таймер начисления монет --- */
+function startCoinTimer() {
+    if (window._coinTimer) clearInterval(window._coinTimer);
+    window._coinTimer = setInterval(() => {
+        const base = 1;
+        const total = base * energyMultiplier * krocsMultiplier * berserkMultiplier;
+        gameCoins += total;
+        updateGameBalance();
+        spawnCoinVisual();
+    }, coinInterval);
+}
+
+/* --- Визуал: монетка всплывает --- */
+function spawnCoinVisual() {
+    const el = document.createElement('div');
+    el.className = 'floating-coin';
+    el.textContent = '🪙';
+    const rect = workerEl.getBoundingClientRect();
+    el.style.left = (rect.left + rect.width / 2) + 'px';
+    el.style.top = (rect.top + 20) + 'px';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 900);
+}
+
+/* --- Кликер --- */
+clickerBtn.addEventListener('click', () => {
+    gameCoins += clickValue;
+    updateGameBalance();
+    spawnCoinVisual();
+});
+
+/* --- Баф: Второй телефон (100 монет) --- */
+buffPhone.addEventListener('click', () => {
+    if (gameCoins < 100) return showToast('Недостаточно монет!');
+    gameCoins -= 100;
+    phoneRightEl.style.display = 'block';
+    coinInterval = 5000;
+    startCoinTimer();
+    updateGameBalance();
+    buffPhone.disabled = true;
+    buffPhone.textContent = 'Куплено';
+    showToast('Второй телефон! Монета каждые 5 сек.');
+});
+
+/* --- Баф: Энергетик (110 монет) --- */
+buffEnergy.addEventListener('click', () => {
+    if (gameCoins < 110) return showToast('Недостаточно монет!');
+    gameCoins -= 110;
+    energyEl.style.display = 'block';
+    energyMultiplier = 1.15;
+    updateGameBalance();
+    buffEnergy.disabled = true;
+    buffEnergy.textContent = 'Куплено';
+    showToast('Энергетик! Монета на 15% быстрее.');
+});
+
+/* --- Баф: Кроксы (200 монет) --- */
+buffKrocs.addEventListener('click', () => {
+    if (gameCoins < 200) return showToast('Недостаточно монет!');
+    gameCoins -= 200;
+    krocsEl.style.display = 'block';
+    krocsMultiplier = 1.1;
+    updateGameBalance();
+    buffKrocs.disabled = true;
+    buffKrocs.textContent = 'Куплено';
+    showToast('Кроксы! +10% к фарму.');
+});
+
+/* --- Баф: Сигаретка (5 монет, берсерк 30 сек, КД 3 мин) --- */
+buffSmoke.addEventListener('click', () => {
+    if (smokeCooldown) return showToast('Сигаретка на перекуре...');
+    if (gameCoins < 5) return showToast('Недостаточно монет!');
+    gameCoins -= 5;
+    updateGameBalance();
+
+    workerEl.classList.add('smoking');
+    berserkMultiplier = 1.5;
+    showToast('Берсерк! +50% на 30 сек.');
+
+    if (berserkTimeout) clearTimeout(berserkTimeout);
+    berserkTimeout = setTimeout(() => {
+        workerEl.classList.remove('smoking');
+        berserkMultiplier = 1;
+        smokeCooldown = false;
+        buffSmoke.disabled = false;
+        buffSmoke.textContent = 'Купить';
+        showToast('Берсерк закончился.');
+    }, 30000);
+
+    smokeCooldown = true;
+    buffSmoke.disabled = true;
+    buffSmoke.textContent = 'КД 3:00';
+
+    // Таймер КД 3 минуты
+    let cd = 180;
+    const cdTimer = setInterval(() => {
+        cd--;
+        const m = Math.floor(cd / 60);
+        const s = cd % 60;
+        buffSmoke.textContent = `КД ${m}:${String(s).padStart(2, '0')}`;
+        if (cd <= 0) {
+            clearInterval(cdTimer);
+            smokeCooldown = false;
+            buffSmoke.disabled = false;
+            buffSmoke.textContent = 'Купить';
+        }
+    }, 1000);
+});
+
+/* --- Баф: Кофе (прокачка клика) --- */
+buffCoffee.addEventListener('click', () => {
+    if (gameCoins < coffeePrice) return showToast('Недостаточно монет!');
+    gameCoins -= coffeePrice;
+    coffeeLevel++;
+    clickValue = 0.1 * coffeeLevel;
+    coffeePrice = Math.round(coffeePrice * 1.2);
+    coffeePriceEl.textContent = coffeePrice + ' монет';
+    clickerBtn.textContent = `+${clickValue.toFixed(1)} монеты`;
+    clickerHint.textContent = `Уровень кофе: ${coffeeLevel}. Клик даёт +${clickValue.toFixed(1)} монет.`;
+    updateGameBalance();
+    showToast(`Кофе ур. ${coffeeLevel}! Клик +${clickValue.toFixed(1)}`);
+});
+
+/* =========================================================
+   КНОПКА «ПОЙТИ ДОМОЙ»
+   ========================================================= */
+
+/* =========================================================
+   ЗАКРЫТИЕ МОДАЛКИ (переопределяем поведение)
+   ========================================================= */
+modalClose.addEventListener('click', () => {
+    closeModal();
+});
+
+/* =========================================================
+   СНЕГ НА CANVAS
+   ========================================================= */
+const canvas = document.getElementById('snow');
+const ctx = canvas.getContext('2d');
+let flakes = [];
+let W = 0;
+let H = 0;
+
+function resizeCanvas() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+}
+
+function createFlakes() {
+    flakes = [];
+    const count = Math.floor((window.innerWidth * window.innerHeight) / 26000);
+    const total = Math.max(25, Math.min(90, count));
+
+    for (let i = 0; i < total; i++) {
+        flakes.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            r: 1 + Math.random() * 3.5,
+            speedY: 0.4 + Math.random() * 1.1,
+            speedX: (Math.random() - 0.5) * 0.6,
+            drift: Math.random() * Math.PI * 2,
+            driftSpeed: 0.008 + Math.random() * 0.012,
+            opacity: 0.35 + Math.random() * 0.55
+        });
+    }
+}
+
+function drawSnow() {
+    ctx.clearRect(0, 0, W, H);
+    for (const f of flakes) {
+        f.y += f.speedY;
+        f.drift += f.driftSpeed;
+        f.x += f.speedX + Math.sin(f.drift) * 0.4;
+
+        if (f.y > H + 10) { f.y = -10; f.x = Math.random() * W; }
+        if (f.x < -10) f.x = W + 10;
+        if (f.x > W + 10) f.x = -10;
+
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
+        ctx.shadowColor = 'rgba(255,255,255,0.6)';
+        ctx.shadowBlur = 6;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+    }
+    requestAnimationFrame(drawSnow);
+}
+
+window.addEventListener('resize', () => {
+    resizeCanvas();
+    createFlakes();
+});
+
+resizeCanvas();
+createFlakes();
+drawSnow();
+
+/* =========================================================
+   ОФОРМЛЕНИЕ ЗАКАЗА (переопределяем кнопку)
+   ========================================================= */
+    if (cart.length === 0) return;
+    openModal('ГОТОВО!', 'Ваш идеальный боец собран!', 'В ПЕРЕД!');
+    launchConfetti();
+});
+
+function launchConfetti() {
+    const colors = ['#ffe066', '#ff5a5a', '#4ade80', '#60a5fa', '#f472b6', '#ffffff'];
+    for (let i = 0; i < 60; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti';
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.top = '-20px';
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDuration = (1.8 + Math.random() * 1.8) + 's';
+        piece.style.animationDelay = (Math.random() * 0.4) + 's';
+        piece.style.width = (6 + Math.random() * 8) + 'px';
+        piece.style.height = (10 + Math.random() * 10) + 'px';
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 4200);
+    }
+}
+
+/* =========================================================
+   ИНИЦИАЛИЗАЦИЯ МАГАЗИНА
+   ========================================================= */
+renderProducts();
+renderCart();
+updateBalance();
+
+/* --- Поведение кнопки модалки до старта игры --- */
+let modalAction = null;
+modalClose.addEventListener('click', () => {
+    closeModal();
+    if (modalAction === 'startGame') {
+        modalAction = null;
+        startGame();
+    } else if (modalAction === 'goHome') {
+        modalAction = null;
+    }
+});
+
+/* --- Переопределяем открытие модалки при оформлении --- */
+// Удаляем старый обработчик не можем, поэтому просто меняем поведение:
+// при клике на «Оформить» открываем модалку с текстом и после закрытия запускаем игру
+checkoutBtn.addEventListener('click', () => {
+    if (cart.length === 0) return;
+    openModal('ГОТОВО!', 'Ваш идеальный боец собран!', 'В ПЕРЕД!');
+    modalAction = 'startGame';
+    launchConfetti();
+});
+
+/* --- Поведение кнопки «Пойти домой» --- */
+goHomeBtn.addEventListener('click', () => {
+    if (gameCoins < 9000) return showToast('Нужно 9000 монет!');
+    gameCoins -= 9000;
+    updateGameBalance();
+    openModal('ПОЗДРАВЛЯЕМ!', 'Можете идти домой.', 'ЗАКРЫТЬ');
+    modalAction = 'goHome';
+});
