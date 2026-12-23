@@ -9,7 +9,7 @@
             margin: 0;
             padding: 0;
             height: 100vh;
-            background: #1e3a8a; /* яркий синий */
+            background: #1e3a8a;
             overflow: hidden;
             font-family: Arial, sans-serif;
             position: relative;
@@ -22,6 +22,9 @@
             will-change: left, top;
             transition: left 0.9s cubic-bezier(0.25, 0.8, 0.25, 1),
                         top 0.9s cubic-bezier(0.25, 0.8, 0.25, 1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
         }
 
         #runaway img {
@@ -29,25 +32,29 @@
             height: auto;
             border-radius: 16px;
             box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+            display: block;
         }
 
         #runaway .label {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
+            margin-top: 8px;
             color: white;
             font-weight: bold;
             font-size: 18px;
             text-align: center;
-            text-shadow: 0 0 10px rgba(0,0,0,0.8);
-            pointer-events: none;
             white-space: nowrap;
+            /* белый шрифт с чёрной обводкой */
+            text-shadow:
+                -2px -2px 0 #000,
+                 2px -2px 0 #000,
+                -2px  2px 0 #000,
+                 2px  2px 0 #000,
+                 0px  0px 6px #000;
         }
 
         #message {
             color: white;
             font-size: 28px;
+            font-weight: bold;
             text-align: center;
             opacity: 0;
             transition: opacity 0.5s;
@@ -56,6 +63,8 @@
             left: 50%;
             transform: translate(-50%, -50%);
             white-space: nowrap;
+            text-shadow: 0 0 12px #000, 2px 2px 0 #000;
+            pointer-events: none;
         }
 
         .bunny {
@@ -81,15 +90,14 @@
         const message = document.getElementById('message');
         let caught = false;
 
-        // Начальная позиция картинки
+        // Начальная позиция
         runaway.style.left = '100px';
         runaway.style.top = '100px';
 
-        // Плавное перемещение картинки-убегайки
         function moveRunaway() {
             if (caught) return;
-            const maxX = window.innerWidth - 220;
-            const maxY = window.innerHeight - 220;
+            const maxX = window.innerWidth - 250;
+            const maxY = window.innerHeight - 280;
             const x = Math.random() * Math.max(0, maxX);
             const y = Math.random() * Math.max(0, maxY);
             runaway.style.left = x + 'px';
@@ -104,7 +112,7 @@
             message.style.opacity = '1';
         });
 
-        // --- Зайцы на фоне ---
+        // --- Зайцы ---
         const bunnyCount = 8;
         const bunnies = [];
 
@@ -127,15 +135,10 @@
             for (const b of bunnies) {
                 b.x += b.vx;
                 b.y += b.vy;
-
-                // Отскок от краёв
                 if (b.x < 0 || b.x > window.innerWidth - 40) b.vx *= -1;
                 if (b.y < 0 || b.y > window.innerHeight - 40) b.vy *= -1;
-
-                // Плавное «прыгание»
                 b.phase += 0.05;
                 const jump = Math.sin(b.phase) * 10;
-
                 b.el.style.transform = `translate(${b.x}px, ${b.y + jump}px)`;
             }
             requestAnimationFrame(animateBunnies);
