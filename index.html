@@ -2,881 +2,1355 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ОТДЕЛ ПРОДАЖ</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Защита башен — 100 уровней</title>
 <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-        font-family: 'Rubik', Arial, sans-serif;
-        font-size: 18px; line-height: 1.4; color: #fff;
-        min-height: 100vh;
-        background: linear-gradient(160deg, #3a0000 0%, #8b0000 45%, #d40000 100%);
-        background-attachment: fixed; overflow-x: hidden; position: relative;
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+    html, body {
+        width: 100%; height: 100%; overflow: hidden;
+        background: #0b1020; color: #fff;
+        font-family: Arial, Helvetica, sans-serif;
     }
-    #snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
-    .hidden { display: none !important; }
+    #game { position: relative; width: 100%; height: 100%; overflow: hidden; }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 
-    .header { position: relative; z-index: 2; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px; padding: 28px 32px 10px; }
-    .title-block { text-align: center; flex: 1 1 auto; }
-    .banner { font-family: 'Press Start 2P', monospace; font-size: clamp(20px, 4vw, 38px); letter-spacing: 2px; color: #ffe066; text-shadow: 0 0 8px #ffcc00, 3px 3px 0 #7a0000, 6px 6px 0 rgba(0,0,0,.35); animation: bannerPulse 2.5s ease-in-out infinite; }
-    @keyframes bannerPulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.03);} }
-    .subtitle { margin-top: 10px; font-size: clamp(16px,2vw,20px); color:#ffd6d6; text-shadow:0 2px 6px rgba(0,0,0,.6); }
-    .balance-box { position: relative; z-index: 2; display: flex; align-items: center; gap: 12px; background: rgba(0,0,0,.35); border: 2px solid #ffb300; border-radius: 18px; padding: 14px 22px; box-shadow: 0 6px 18px rgba(0,0,0,.4), inset 0 0 18px rgba(255,190,0,.15); }
-    .coin-icon { font-size: 32px; filter: drop-shadow(0 0 6px #ffcc00); animation: coinSpin 3s linear infinite; }
-    @keyframes coinSpin { 0%{transform:rotateY(0);} 100%{transform:rotateY(360deg);} }
-    .balance-value { font-family:'Press Start 2P',monospace; font-size:22px; color:#ffe066; text-shadow:0 0 8px #ffbb00; white-space:nowrap; }
-    .balance-label { font-size:14px; color:#ffd6d6; display:block; margin-top:4px; }
-
-    .layout { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr 340px; gap: 26px; padding: 16px 32px 50px; max-width: 1300px; margin: 0 auto; }
-    .products { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; align-content: start; }
-    .card { background: linear-gradient(160deg,#fff4e6,#ffd9b3); color:#3a0000; border-radius:18px; padding:18px 18px 20px; box-shadow: 0 8px 0 #7a0000, 0 12px 24px rgba(0,0,0,.35); border: 3px solid #ffb300; display:flex; flex-direction:column; gap:10px; transition: transform .18s, box-shadow .18s, filter .18s; animation: cardIn .45s backwards; }
-    @keyframes cardIn { from{opacity:0;transform:translateY(18px) scale(.96);} to{opacity:1;transform:none;} }
-    .card:hover { transform: translateY(-6px) scale(1.03); box-shadow: 0 10px 0 #7a0000, 0 18px 32px rgba(255,200,0,.35); filter: brightness(1.04); }
-    .card-emoji { font-size:40px; text-align:center; line-height:1; filter: drop-shadow(0 3px 4px rgba(0,0,0,.25)); }
-    .card-title { font-size:19px; font-weight:700; text-align:center; min-height:52px; display:flex; align-items:center; justify-content:center; }
-    .card-price { text-align:center; font-size:20px; font-weight:900; color:#b30000; text-shadow:0 1px 0 #fff; }
-    .btn-add { margin-top:auto; border:none; border-radius:14px; padding:12px 14px; font-family:'Rubik',sans-serif; font-size:18px; font-weight:700; color:#fff; background:linear-gradient(180deg,#ff5a5a,#c40000); box-shadow:0 5px 0 #7a0000,0 8px 16px rgba(0,0,0,.3); cursor:pointer; transition:transform .1s, box-shadow .1s, filter .15s; }
-    .btn-add:hover:not(:disabled){filter:brightness(1.1);}
-    .btn-add:active:not(:disabled){transform:translateY(4px); box-shadow:0 1px 0 #7a0000,0 3px 8px rgba(0,0,0,.3);}
-    .btn-add:disabled{background:linear-gradient(180deg,#999,#666); box-shadow:0 5px 0 #444; cursor:not-allowed; opacity:.75;}
-
-    .cart { position: sticky; top: 18px; align-self: start; background: rgba(30,0,0,.72); border: 3px solid #ffb300; border-radius: 20px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,.5), inset 0 0 24px rgba(255,180,0,.08); backdrop-filter: blur(4px); }
-    .cart h2 { font-family:'Press Start 2P',monospace; font-size:15px; color:#ffe066; text-align:center; margin-bottom:14px; text-shadow:0 0 8px #ffbb00; }
-    .cart-list { list-style:none; display:flex; flex-direction:column; gap:8px; max-height:280px; overflow-y:auto; margin-bottom:14px; padding-right:4px; }
-    .cart-item { display:flex; justify-content:space-between; align-items:center; gap:8px; background:rgba(255,255,255,.1); border-radius:10px; padding:8px 10px; font-size:15px; }
-    .cart-item-name { flex:1; color:#fff; }
-    .cart-item-price { color:#ffe066; font-weight:700; white-space:nowrap; }
-    .btn-remove { background:none; border:none; color:#ff6b6b; font-size:20px; cursor:pointer; line-height:1; padding:2px 4px; border-radius:6px; transition: background .15s, color .15s; }
-    .btn-remove:hover { background: rgba(255,80,80,.25); color:#fff; }
-    .cart-empty { color:#ffb3b3; text-align:center; font-size:15px; padding:12px 0; }
-    .cart-totals { border-top:2px dashed rgba(255,200,0,.4); padding-top:12px; display:flex; flex-direction:column; gap:6px; font-size:17px; }
-    .cart-row { display:flex; justify-content:space-between; }
-    .cart-row strong { color:#ffe066; }
-    .btn-checkout { margin-top:16px; width:100%; border:none; border-radius:16px; padding:16px; font-family:'Press Start 2P',monospace; font-size:14px; color:#3a0000; background:linear-gradient(180deg,#ffe066,#ffb300); box-shadow:0 6px 0 #a66a00,0 10px 20px rgba(0,0,0,.35); cursor:pointer; transition:transform .1s, box-shadow .1s, filter .15s; }
-    .btn-checkout:hover:not(:disabled){filter:brightness(1.07);}
-    .btn-checkout:active:not(:disabled){transform:translateY(4px); box-shadow:0 2px 0 #a66a00;}
-    .btn-checkout:disabled{background:linear-gradient(180deg,#888,#555); box-shadow:0 6px 0 #333; color:#ddd; cursor:not-allowed;}
-
-    .toast { position:fixed; left:50%; bottom:34px; transform:translateX(-50%) translateY(30px); background:#2a0000; color:#ffd6d6; border:2px solid #ff4d4d; border-radius:14px; padding:14px 26px; font-size:18px; font-weight:700; box-shadow:0 8px 24px rgba(0,0,0,.5),0 0 18px rgba(255,80,80,.4); opacity:0; pointer-events:none; transition: opacity .25s, transform .25s; z-index:50; }
-    .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
-
-    .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.72); display:flex; align-items:center; justify-content:center; padding:20px; opacity:0; pointer-events:none; transition: opacity .3s; z-index:100; }
-    .modal-overlay.open { opacity:1; pointer-events:auto; }
-    .modal { position:relative; background:linear-gradient(160deg,#ffcf33,#ff8a00); border:4px solid #fff3b0; border-radius:26px; padding:42px 48px; text-align:center; max-width:480px; width:100%; box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 40px rgba(255,200,0,.55); transform:scale(.8); transition:transform .3s cubic-bezier(.34,1.56,.64,1); }
-    .modal-overlay.open .modal { transform:scale(1); }
-    .modal-title { font-family:'Press Start 2P',monospace; font-size:clamp(28px,6vw,44px); color:#7a0000; text-shadow:0 3px 0 #fff,0 0 18px #ffea00; margin-bottom:18px; }
-    .modal-text { font-size:19px; color:#4a0000; font-weight:500; margin-bottom:26px; }
-    .btn-modal { border:none; border-radius:16px; padding:14px 34px; font-family:'Rubik',sans-serif; font-size:18px; font-weight:700; color:#fff; background:linear-gradient(180deg,#ff5a5a,#c40000); box-shadow:0 5px 0 #7a0000; cursor:pointer; transition:transform .1s, box-shadow .1s; }
-    .btn-modal:active { transform:translateY(3px); box-shadow:0 2px 0 #7a0000; }
-
-    .confetti { position:absolute; width:10px; height:16px; border-radius:2px; pointer-events:none; animation: confettiFall linear forwards; }
-    @keyframes confettiFall { to { transform:translateY(140vh) rotate(720deg); opacity:0; } }
-
-    #gameScreen { position:relative; z-index:2; max-width:1300px; margin:0 auto; padding:10px 32px 60px; display:grid; grid-template-columns: 1fr 360px; gap:26px; }
-    .game-main { display:flex; flex-direction:column; gap:20px; }
-    .welcome { background:rgba(0,0,0,.35); border:2px solid #ffb300; border-radius:18px; padding:18px 22px; text-align:center; font-size:19px; color:#ffe9b0; text-shadow:0 2px 6px rgba(0,0,0,.6); }
-
-    .stage { position:relative; min-height:460px; border-radius:22px; background:radial-gradient(circle at 50% 30%, rgba(255,200,80,.18), rgba(0,0,0,.25)); border:3px dashed rgba(255,200,0,.35); display:flex; align-items:flex-end; justify-content:center; overflow:hidden; padding-bottom:20px; }
-
-    /* Персонаж */
-    .worker { position:relative; width:180px; height:280px; display:flex; justify-content:center; align-items:flex-end; }
-    .worker svg { width:180px; height:280px; overflow:visible; }
-    .worker.smoking .smoke-svg { opacity:1; animation:smokeUp 1.6s ease-out infinite; }
-    @keyframes smokeUp { from{transform:translateY(0) scale(.7); opacity:.7;} to{transform:translateY(-50px) scale(1.6); opacity:0;} }
-    .smoke-svg { opacity:0; transition:opacity .3s; }
-
-    .worker2 { display:none; position:absolute; bottom:20px; right:60px; }
-    .worker2 svg { width:150px; height:230px; overflow:visible; }
-
-    .income-wave {
-        position:absolute; left:50%; bottom:20px; width:10px; height:10px;
-        border-radius:50%; border:3px solid rgba(255,215,0,.8);
-        transform:translate(-50%, 50%);
-        pointer-events:none; opacity:0;
+    /* Верхняя панель */
+    .hud {
+        position: absolute; top: 0; left: 0; right: 0;
+        display: flex; justify-content: space-between; align-items: center;
+        gap: 10px; padding: 8px 12px; z-index: 10;
+        background: linear-gradient(180deg, rgba(0,0,0,.65), rgba(0,0,0,0));
+        font-size: 15px; font-weight: 700;
     }
-    .income-wave.animate { animation:waveExpand 0.9s ease-out forwards; }
-    @keyframes waveExpand {
-        from { width:10px; height:10px; opacity:.9; }
-        to { width:420px; height:420px; opacity:0; }
+    .hud-group { display: flex; gap: 12px; align-items: center; }
+    .hud-item {
+        background: rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.15);
+        border-radius: 10px; padding: 5px 10px; white-space: nowrap;
+        display: flex; align-items: center; gap: 5px;
     }
-
-    .spark { position:fixed; width:8px; height:8px; border-radius:50%; pointer-events:none; z-index:70; animation:sparkFly .6s ease-out forwards; }
-    @keyframes sparkFly { from{opacity:1; transform:translate(0,0) scale(1);} to{opacity:0; transform:translate(var(--dx), var(--dy)) scale(.2);} }
-
-    .clicker-box { border:3px solid #60a5fa; border-radius:18px; padding:18px; background:rgba(20,40,90,.45); text-align:center; box-shadow:0 8px 24px rgba(0,0,0,.4), inset 0 0 20px rgba(96,165,250,.15); }
-    .clicker-box h3 { font-family:'Press Start 2P',monospace; font-size:13px; color:#93c5fd; margin-bottom:10px; }
-    .clicker-btn { border:none; border-radius:16px; padding:14px 34px; font-family:'Rubik',sans-serif; font-size:20px; font-weight:700; color:#fff; background:linear-gradient(180deg,#3b82f6,#1e40af); box-shadow:0 6px 0 #1e3a8a; cursor:pointer; transition:transform .1s, box-shadow .1s; }
-    .clicker-btn:active { transform:translateY(4px); box-shadow:0 2px 0 #1e3a8a; }
-    .clicker-hint { font-size:15px; color:#bfdbfe; margin-top:8px; }
-
-    .buffs { display:flex; flex-direction:column; gap:14px; }
-    .buff-card { background:rgba(30,0,0,.72); border:3px solid #ffb300; border-radius:18px; padding:14px 16px; box-shadow:0 8px 24px rgba(0,0,0,.45); display:flex; flex-direction:column; gap:8px; }
-    .buff-name { font-weight:800; font-size:17px; color:#ffe066; }
-    .buff-desc { font-size:13px; color:#ffd6d6; line-height:1.3; }
-    .buff-row { display:flex; justify-content:space-between; align-items:center; gap:10px; }
-    .buff-price { font-weight:700; color:#ffe066; font-size:15px; }
-    .btn-buff { border:none; border-radius:12px; padding:9px 14px; font-family:'Rubik',sans-serif; font-size:14px; font-weight:700; color:#fff; background:linear-gradient(180deg,#ff5a5a,#c40000); box-shadow:0 4px 0 #7a0000; cursor:pointer; transition:transform .1s, box-shadow .1s; }
-    .btn-buff:active:not(:disabled){transform:translateY(3px); box-shadow:0 1px 0 #7a0000;}
-    .btn-buff:disabled{background:linear-gradient(180deg,#888,#555); box-shadow:0 4px 0 #333; cursor:not-allowed;}
-
-    .go-home-wrap { text-align:center; margin-top:10px; }
-    .btn-home { border:none; border-radius:20px; padding:18px 44px; font-family:'Press Start 2P',monospace; font-size:16px; color:#3a0000; background:linear-gradient(180deg,#ffe066,#ffb300); box-shadow:0 8px 0 #a66a00, 0 14px 28px rgba(0,0,0,.4); cursor:pointer; transition:transform .1s, box-shadow .1s, filter .15s; }
-    .btn-home:hover:not(:disabled){filter:brightness(1.08);}
-    .btn-home:active:not(:disabled){transform:translateY(5px); box-shadow:0 3px 0 #a66a00;}
-    .btn-home:disabled{background:linear-gradient(180deg,#888,#555); box-shadow:0 8px 0 #333; color:#ddd; cursor:not-allowed;}
-
-    .floating-coin { position:fixed; pointer-events:none; font-size:22px; z-index:60; animation: floatUp .9s ease-out forwards; }
-    @keyframes floatUp { from{opacity:1; transform:translateY(0) scale(1);} to{opacity:0; transform:translateY(-60px) scale(1.4);} }
-
-    .game-shop { display:flex; flex-direction:column; gap:12px; }
-    .game-shop h3 { font-family:'Press Start 2P',monospace; font-size:13px; color:#ffe066; margin-bottom:6px; text-align:center; }
-    .game-shop-item { display:flex; justify-content:space-between; align-items:center; gap:10px; background:rgba(0,0,0,.35); border:2px solid rgba(255,200,0,.4); border-radius:12px; padding:10px 12px; font-size:15px; }
-    .game-shop-item .name { flex:1; color:#fff; }
-    .game-shop-item .price { color:#ffe066; font-weight:700; white-space:nowrap; }
-    .btn-game-buy { border:none; border-radius:10px; padding:8px 12px; font-family:'Rubik',sans-serif; font-size:13px; font-weight:700; color:#fff; background:linear-gradient(180deg,#ff5a5a,#c40000); box-shadow:0 3px 0 #7a0000; cursor:pointer; }
-    .btn-game-buy:active:not(:disabled){transform:translateY(2px); box-shadow:0 1px 0 #7a0000;}
-    .btn-game-buy:disabled{background:linear-gradient(180deg,#888,#555); box-shadow:0 3px 0 #333; cursor:not-allowed;}
-
-    @media (max-width: 900px) {
-        .layout, #gameScreen { grid-template-columns: 1fr; padding: 16px 18px 40px; }
-        .cart { position: static; order: 2; }
-        .header { padding: 20px 18px 6px; justify-content: center; }
-        .balance-box { order: -1; }
+    .hud-item b { color: #ffe066; }
+    .hud-btn {
+        border: none; border-radius: 10px; padding: 7px 12px;
+        font-weight: 700; font-size: 14px; color: #fff; cursor: pointer;
+        background: linear-gradient(180deg,#3b82f6,#1e40af);
+        box-shadow: 0 3px 0 #1e3a8a;
+        transition: transform .1s;
     }
-    @media (max-width: 520px) {
-        .products { grid-template-columns: 1fr; }
-        .modal { padding: 30px 24px; }
+    .hud-btn:active { transform: translateY(2px); }
+    .hud-btn.pause { background: linear-gradient(180deg,#f59e0b,#b45309); box-shadow: 0 3px 0 #78350f; }
+    .hud-btn.speed { background: linear-gradient(180deg,#10b981,#047857); box-shadow: 0 3px 0 #065f46; }
+
+    /* Боковая панель башен */
+    .tower-panel {
+        position: absolute; left: 8px; top: 54px; bottom: 8px;
+        width: 170px; z-index: 10; display: flex; flex-direction: column; gap: 6px;
+        overflow-y: auto; padding-right: 2px;
+    }
+    .tower-card {
+        display: flex; align-items: center; gap: 8px;
+        background: rgba(15,23,42,.85); border: 2px solid rgba(255,255,255,.15);
+        border-radius: 12px; padding: 6px 8px; cursor: pointer;
+        transition: transform .1s, border-color .15s;
+    }
+    .tower-card:hover { border-color: #ffe066; transform: translateX(2px); }
+    .tower-card.active { border-color: #f59e0b; box-shadow: 0 0 12px rgba(245,158,11,.5); }
+    .tower-card.disabled { opacity: .45; cursor: not-allowed; }
+    .tower-icon { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; }
+    .tower-icon svg { width: 34px; height: 34px; }
+    .tower-info { flex: 1; min-width: 0; }
+    .tower-name { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tower-price { font-size: 11px; color: #ffe066; }
+
+    /* Панель выбранной башни */
+    .selected-panel {
+        position: absolute; right: 8px; top: 54px; width: 190px; z-index: 10;
+        background: rgba(15,23,42,.92); border: 2px solid #f59e0b;
+        border-radius: 14px; padding: 10px; display: none;
+        box-shadow: 0 10px 30px rgba(0,0,0,.5);
+    }
+    .selected-panel.show { display: block; }
+    .selected-title { font-size: 14px; font-weight: 800; color: #ffe066; margin-bottom: 4px; }
+    .selected-stats { font-size: 12px; color: #cbd5e1; margin-bottom: 8px; line-height: 1.35; }
+    .selected-btn {
+        width: 100%; border: none; border-radius: 10px; padding: 8px;
+        font-weight: 700; font-size: 13px; color: #fff; cursor: pointer;
+        margin-bottom: 6px; transition: transform .1s;
+    }
+    .selected-btn.upgrade { background: linear-gradient(180deg,#22c55e,#15803d); box-shadow: 0 3px 0 #14532d; }
+    .selected-btn.sell { background: linear-gradient(180deg,#ef4444,#b91c1c); box-shadow: 0 3px 0 #7f1d1d; }
+    .selected-btn:active:not(:disabled) { transform: translateY(2px); }
+    .selected-btn:disabled { opacity: .45; cursor: not-allowed; }
+
+    /* Модальные окна */
+    .overlay {
+        position: absolute; inset: 0; z-index: 50;
+        background: rgba(0,0,0,.75); display: flex; align-items: center; justify-content: center;
+        opacity: 0; pointer-events: none; transition: opacity .3s;
+    }
+    .overlay.show { opacity: 1; pointer-events: auto; }
+    .modal {
+        background: linear-gradient(160deg,#1e293b,#0f172a); border: 3px solid #f59e0b;
+        border-radius: 22px; padding: 26px 32px; text-align: center;
+        max-width: 420px; width: 90%;
+        box-shadow: 0 20px 60px rgba(0,0,0,.7);
+        transform: scale(.85); transition: transform .3s cubic-bezier(.34,1.56,.64,1);
+    }
+    .overlay.show .modal { transform: scale(1); }
+    .modal h2 { font-size: 24px; color: #ffe066; margin-bottom: 10px; }
+    .modal p { font-size: 15px; color: #cbd5e1; margin-bottom: 18px; line-height: 1.4; }
+    .modal-btn {
+        border: none; border-radius: 14px; padding: 12px 28px;
+        font-weight: 800; font-size: 16px; color: #fff; cursor: pointer;
+        background: linear-gradient(180deg,#f59e0b,#b45309);
+        box-shadow: 0 5px 0 #78350f;
+        transition: transform .1s;
+    }
+    .modal-btn:active { transform: translateY(3px); }
+
+    /* Подсказка внизу */
+    .hint {
+        position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+        background: rgba(0,0,0,.55); border-radius: 10px; padding: 6px 14px;
+        font-size: 12px; color: #cbd5e1; z-index: 10; pointer-events: none;
+        white-space: nowrap; display: none;
+    }
+    .hint.show { display: block; }
+
+    @media (max-width: 760px) {
+        .tower-panel { width: 120px; top: 48px; }
+        .tower-name { font-size: 11px; }
+        .tower-price { font-size: 10px; }
+        .selected-panel { width: 150px; top: 48px; }
+        .hud { font-size: 13px; padding: 6px 8px; }
+        .hud-item { padding: 4px 7px; }
     }
 </style>
 </head>
 <body>
+<div id="game">
+    <canvas id="cv"></canvas>
 
-<canvas id="snow"></canvas>
-
-<header class="header">
-    <div class="title-block">
-        <div class="banner">ОТДЕЛ ПРОДАЖ</div>
-        <div class="subtitle" id="subtitle">У вас 100 монет, соберите своего идеального бойца</div>
-    </div>
-    <div class="balance-box">
-        <span class="coin-icon">🪙</span>
-        <div>
-            <span class="balance-value" id="balanceValue">100</span>
-            <span class="balance-label">монет</span>
+    <!-- HUD -->
+    <div class="hud">
+        <div class="hud-group">
+            <div class="hud-item">🪙 <b id="hudGold">500</b></div>
+            <div class="hud-item">❤️ <b id="hudHp">20</b></div>
+            <div class="hud-item">🌊 <b id="hudWave">1</b>/100</div>
         </div>
-    </div>
-</header>
-
-<main class="layout" id="shopScreen">
-    <section class="products" id="products"></section>
-    <aside class="cart">
-        <h2>КОРЗИНА</h2>
-        <ul class="cart-list" id="cartList"></ul>
-        <div class="cart-totals">
-            <div class="cart-row"><span>Сумма:</span><strong id="cartTotal">0</strong></div>
-            <div class="cart-row"><span>Остаток:</span><strong id="cartRemaining">100</strong></div>
-        </div>
-        <button class="btn-checkout" id="checkoutBtn" disabled>ОФОРМИТЬ</button>
-    </aside>
-</main>
-
-<main id="gameScreen" class="hidden">
-    <div class="game-main">
-        <div class="welcome">Добро пожаловать в отдел продаж! Тебе нужно заработать монеты, чтобы как можно скорее пойти домой.</div>
-
-        <div class="stage">
-            <div class="income-wave" id="incomeWave"></div>
-            <div class="worker" id="worker">
-                <svg viewBox="0 0 180 280" xmlns="http://www.w3.org/2000/svg">
-                    <!-- Ноги -->
-                    <rect x="60" y="230" width="24" height="40" rx="10" fill="#1e3a8a"/>
-                    <rect x="96" y="230" width="24" height="40" rx="10" fill="#1e3a8a"/>
-                    <!-- Туловище -->
-                    <rect x="45" y="150" width="90" height="90" rx="26" fill="#2563eb"/>
-                    <!-- Левая рука -->
-                    <path d="M50 165 Q20 170 20 210 Q20 235 45 240" fill="none" stroke="#1d4ed8" stroke-width="20" stroke-linecap="round"/>
-                    <!-- Правая рука -->
-                    <path d="M130 165 Q160 170 160 210 Q160 235 135 240" fill="none" stroke="#1d4ed8" stroke-width="20" stroke-linecap="round"/>
-                    <!-- Голова -->
-                    <circle cx="90" cy="100" r="38" fill="#fcd9b6"/>
-                    <!-- Волосы -->
-                    <path d="M54 92 Q58 55 90 55 Q122 55 126 92 Q112 74 90 74 Q68 74 54 92Z" fill="#3a0000"/>
-                    <!-- Глаза -->
-                    <circle cx="77" cy="100" r="4.5" fill="#222"/>
-                    <circle cx="103" cy="100" r="4.5" fill="#222"/>
-                    <!-- Улыбка -->
-                    <path d="M78 116 Q90 126 102 116" stroke="#7a0000" stroke-width="3" fill="none" stroke-linecap="round"/>
-                    <!-- Телефон левый -->
-                    <rect x="18" y="110" width="15" height="34" rx="5" fill="#111" stroke="#555" stroke-width="2"/>
-                    <!-- Телефон правый -->
-                    <rect id="phoneRightSvg" x="147" y="110" width="15" height="34" rx="5" fill="#111" stroke="#555" stroke-width="2" style="display:none"/>
-                    <!-- Энергетик -->
-                    <rect id="energySvg" x="120" y="210" width="17" height="30" rx="6" fill="#22c55e" stroke="#bbf7d0" stroke-width="2" style="display:none"/>
-                    <!-- Кроксы -->
-                    <text id="krocsSvg" x="55" y="270" font-size="24" style="display:none">🩴</text>
-                    <!-- Дым -->
-                    <circle class="smoke-svg" cx="90" cy="60" r="6" fill="rgba(255,255,255,.7)"/>
-                </svg>
-            </div>
-            <div class="worker2" id="worker2">
-                <svg viewBox="0 0 150 230" xmlns="http://www.w3.org/2000/svg">
-                    <rect x="55" y="190" width="20" height="34" rx="8" fill="#4c1d95"/>
-                    <rect x="80" y="190" width="20" height="34" rx="8" fill="#4c1d95"/>
-                    <rect x="38" y="125" width="78" height="75" rx="22" fill="#7c3aed"/>
-                    <path d="M42 140 Q18 145 18 180 Q18 198 38 202" fill="none" stroke="#6d28d9" stroke-width="17" stroke-linecap="round"/>
-                    <path d="M112 140 Q136 145 136 180 Q136 198 116 202" fill="none" stroke="#6d28d9" stroke-width="17" stroke-linecap="round"/>
-                    <circle cx="77" cy="85" r="32" fill="#fcd9b6"/>
-                    <path d="M46 78 Q50 48 77 48 Q104 48 108 78 Q96 62 77 62 Q58 62 46 78Z" fill="#1e1b4b"/>
-                    <circle cx="66" cy="85" r="4" fill="#222"/>
-                    <circle cx="88" cy="85" r="4" fill="#222"/>
-                    <path d="M67 99 Q77 107 87 99" stroke="#7a0000" stroke-width="3" fill="none" stroke-linecap="round"/>
-                    <rect x="10" y="92" width="13" height="30" rx="4" fill="#111" stroke="#555" stroke-width="2"/>
-                    <rect x="127" y="92" width="13" height="30" rx="4" fill="#111" stroke="#555" stroke-width="2"/>
-                </svg>
-            </div>
-        </div>
-
-        <div class="clicker-box">
-            <h3>РУЧНОЙ ДОЗВОН</h3>
-            <button class="clicker-btn" id="clickerBtn">+0.1 монеты</button>
-            <div class="clicker-hint" id="clickerHint">Каждый клик даёт монеты.</div>
-        </div>
-
-        <div class="go-home-wrap">
-            <button class="btn-home" id="goHomeBtn" disabled>УЙТИ ДОМОЙ — 9000</button>
-        </div>
-
-        <div class="game-shop" id="gameShop">
-            <h3>ПРОКАЧКА (ПАССИВКИ)</h3>
-            <div id="gameShopList"></div>
+        <div class="hud-group">
+            <button class="hud-btn pause" id="btnPause">⏸</button>
+            <button class="hud-btn speed" id="btnSpeed">x1</button>
         </div>
     </div>
 
-    <aside class="buffs">
-        <div class="buff-card">
-            <div class="buff-name">Второй телефон</div>
-            <div class="buff-desc">Дозвон каждые 5 сек вместо 10.</div>
-            <div class="buff-row"><span class="buff-price">100</span><button class="btn-buff" id="buffPhone">Купить</button></div>
-        </div>
-        <div class="buff-card">
-            <div class="buff-name">Энергетик</div>
-            <div class="buff-desc">Пассивно: на 15% быстрее.</div>
-            <div class="buff-row"><span class="buff-price">110</span><button class="btn-buff" id="buffEnergy">Купить</button></div>
-        </div>
-        <div class="buff-card">
-            <div class="buff-name">Кроксы</div>
-            <div class="buff-desc">+10% к фарму.</div>
-            <div class="buff-row"><span class="buff-price">200</span><button class="btn-buff" id="buffKrocs">Купить</button></div>
-        </div>
-        <div class="buff-card">
-            <div class="buff-name">Сигаретка (Берсерк)</div>
-            <div class="buff-desc">+100% к пассиву на 30 сек. Цена 5. КД 3 мин.</div>
-            <div class="buff-row"><span class="buff-price">5</span><button class="btn-buff" id="buffSmoke">Купить</button></div>
-        </div>
-        <div class="buff-card">
-            <div class="buff-name">Кофе</div>
-            <div class="buff-desc">+0.1 к клику за уровень. Цена растёт на 20%.</div>
-            <div class="buff-row"><span class="buff-price" id="coffeePrice">40</span><button class="btn-buff" id="buffCoffee">Купить</button></div>
-        </div>
-    </aside>
-</main>
+    <!-- Панель башен -->
+    <div class="tower-panel" id="towerPanel"></div>
 
-<div class="toast" id="toast">Недостаточно монет!</div>
+    <!-- Панель выбранной башни -->
+    <div class="selected-panel" id="selectedPanel">
+        <div class="selected-title" id="selTitle">Башня</div>
+        <div class="selected-stats" id="selStats"></div>
+        <button class="selected-btn upgrade" id="btnUpgrade">Улучшить (100)</button>
+        <button class="selected-btn sell" id="btnSell">Продать (+50)</button>
+    </div>
 
-<div class="modal-overlay" id="modalOverlay">
-    <div class="modal">
-        <div class="modal-title" id="modalTitle">ГОТОВО!</div>
-        <div class="modal-text" id="modalText">Ваш идеальный боец собран!</div>
-        <button class="btn-modal" id="modalClose">OK</button>
+    <!-- Подсказка -->
+    <div class="hint" id="hint"></div>
+
+    <!-- Модалка -->
+    <div class="overlay" id="overlay">
+        <div class="modal">
+            <h2 id="modalTitle">Победа!</h2>
+            <p id="modalText">Вы защитили базу!</p>
+            <button class="modal-btn" id="modalBtn">Играть заново</button>
+        </div>
     </div>
 </div>
 
 <script>
 /* =========================================================
-   ДАННЫЕ МАГАЗИНА
+   КОНФИГУРАЦИЯ
    ========================================================= */
-const PRODUCTS = [
-    { id: 1, name: '8 перекуров', price: 20, emoji: '🚬', desc: '+5% к пассивному доходу', passive: 'income', value: 0.05 },
-    { id: 2, name: '30 минут рислов', price: 20, emoji: '📊', desc: 'Кликер x2', passive: 'clickMult', value: 2 },
-    { id: 3, name: 'Обед', price: 15, emoji: '🍔', desc: '+3% к пассивному доходу', passive: 'income', value: 0.03 },
-    { id: 4, name: '25 целевых звонков', price: 90, emoji: '📞', desc: '+20% к пассивному доходу', passive: 'income', value: 0.20 },
-    { id: 5, name: '3 продажи', price: 40, emoji: '💰', desc: '+10% к пассивному доходу', passive: 'income', value: 0.10 },
-    { id: 6, name: 'Сходить в КБ', price: 5, emoji: '🏦', desc: '+0.2 к клику', passive: 'clickAdd', value: 0.2 },
-    { id: 7, name: 'Заявка с авито', price: 60, emoji: '📥', desc: 'Клик срабатывает дважды', passive: 'doubleClick', value: 1 },
-    { id: 8, name: '1 отзыв с авито', price: 70, emoji: '⭐', desc: '+15% к пассивному доходу', passive: 'income', value: 0.15 },
-    { id: 9, name: 'Выклянчить скидку', price: 5, emoji: '🚚', desc: '+0.2 к клику', passive: 'clickAdd', value: 0.2 },
-    { id: 10, name: 'Опоздать на 3 минуты', price: 15, emoji: '⏰', desc: '+0.6 к клику', passive: 'clickAdd', value: 0.6 },
-    { id: 11, name: '5-ти минутки не будет', price: 200, emoji: '🚫', desc: 'Второй менеджер', passive: 'secondManager', value: 1 }
+const CFG = {
+    BASE_HP: 20,
+    START_GOLD: 500,
+    TOTAL_WAVES: 100,
+    WAVE_BONUS: 50,
+    FIXED_DT: 1/60
+};
+
+const TOWER_TYPES = {
+    machinegun: {
+        name: 'Пулемёт', cost: 50, color: '#60a5fa', icon: '🔫',
+        range: 140, damage: 4, fireRate: 0.18, splash: 0,
+        projectile: 'bullet', desc: 'Быстрый, малый урон'
+    },
+    cannon: {
+        name: 'Пушка', cost: 90, color: '#f97316', icon: '💥',
+        range: 170, damage: 28, fireRate: 1.4, splash: 60,
+        projectile: 'shell', desc: 'Урон по области'
+    },
+    ice: {
+        name: 'Лёд', cost: 70, color: '#38bdf8', icon: '❄️',
+        range: 150, damage: 3, fireRate: 0.9, splash: 0,
+        slow: 0.5, slowTime: 2.5, projectile: 'ice', desc: 'Замедляет врагов'
+    },
+    sniper: {
+        name: 'Снайпер', cost: 120, color: '#a855f7', icon: '🎯',
+        range: 320, damage: 70, fireRate: 1.8, splash: 0,
+        projectile: 'beam', desc: 'Дальний, высокий урон'
+    },
+    tesla: {
+        name: 'Тесла', cost: 140, color: '#facc15', icon: '⚡',
+        range: 130, damage: 14, fireRate: 1.0, splash: 0,
+        chain: 3, projectile: 'lightning', desc: 'Цепная молния'
+    },
+    poison: {
+        name: 'Яд', cost: 100, color: '#22c55e', icon: '☠️',
+        range: 150, damage: 4, fireRate: 0.8, splash: 0,
+        poison: 6, poisonTime: 3, projectile: 'poison', desc: 'Отравление (DOT)'
+    },
+    fire: {
+        name: 'Огонь', cost: 130, color: '#ef4444', icon: '🔥',
+        range: 145, damage: 10, fireRate: 0.6, splash: 40,
+        burn: 8, burnTime: 2, projectile: 'fire', desc: 'Поджог по области'
+    },
+    support: {
+        name: 'Поддержка', cost: 150, color: '#c084fc', icon: '🛡️',
+        range: 120, damage: 0, fireRate: 0, splash: 0,
+        support: 0.25, projectile: 'none', desc: 'Усиливает соседние башни'
+    }
+};
+
+const UPGRADE_LEVELS = 4; // 4 уровня прокачки
+
+/* =========================================================
+   УТИЛИТЫ
+   ========================================================= */
+function rand(a, b) { return a + Math.random() * (b - a); }
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+function lerp(a, b, t) { return a + (b - a) * t; }
+function polylineLength(points) {
+    let len = 0;
+    for (let i = 1; i < points.length; i++) len += dist(points[i-1], points[i]);
+    return len;
+}
+function pointOnPolyline(points, d) {
+    // Возвращает точку на полилинии на расстоянии d от начала
+    let acc = 0;
+    for (let i = 1; i < points.length; i++) {
+        const seg = dist(points[i-1], points[i]);
+        if (acc + seg >= d) {
+            const t = (d - acc) / seg;
+            return {
+                x: lerp(points[i-1].x, points[i].x, t),
+                y: lerp(points[i-1].y, points[i].y, t)
+            };
+        }
+        acc += seg;
+    }
+    return points[points.length - 1];
+}
+
+/* =========================================================
+   ИГРОВОЕ СОСТОЯНИЕ
+   ========================================================= */
+const state = {
+    gold: CFG.START_GOLD,
+    hp: CFG.BASE_HP,
+    wave: 1,
+    paused: false,
+    speed: 1,
+    over: false,
+    won: false,
+    selectedTower: null,
+    buildingType: null,
+    mapType: 0,
+    path: [],
+    pathLength: 0,
+    towers: [],
+    enemies: [],
+    projectiles: [],
+    particles: [],
+    floatingTexts: [],
+    buildSpots: [],
+    waveTimer: 0,
+    waveSpawnQueue: [],
+    waveActive: false,
+    gameTime: 0
+};
+
+/* =========================================================
+   КАРТЫ И ПУТИ
+   ========================================================= */
+const MAPS = [
+    {
+        name: 'Лес',
+        bg: ['#1a3a1a', '#2d5a2d'],
+        pathColor: '#8b7355',
+        path: [
+            {x: -50, y: 200}, {x: 150, y: 200}, {x: 150, y: 400}, {x: 400, y: 400},
+            {x: 400, y: 150}, {x: 650, y: 150}, {x: 650, y: 450}, {x: 900, y: 450},
+            {x: 900, y: 250}, {x: 1100, y: 250}
+        ]
+    },
+    {
+        name: 'Пустыня',
+        bg: ['#3d2f1a', '#5a4a2d'],
+        pathColor: '#c2a060',
+        path: [
+            {x: -50, y: 100}, {x: 200, y: 100}, {x: 200, y: 300}, {x: 100, y: 300},
+            {x: 100, y: 500}, {x: 450, y: 500}, {x: 450, y: 200}, {x: 750, y: 200},
+            {x: 750, y: 400}, {x: 1100, y: 400}
+        ]
+    },
+    {
+        name: 'Снег',
+        bg: ['#1a2a3d', '#2d4a5a'],
+        pathColor: '#c8d8e8',
+        path: [
+            {x: -50, y: 300}, {x: 200, y: 300}, {x: 200, y: 100}, {x: 500, y: 100},
+            {x: 500, y: 350}, {x: 300, y: 350}, {x: 300, y: 550}, {x: 700, y: 550},
+            {x: 700, y: 250}, {x: 1100, y: 250}
+        ]
+    },
+    {
+        name: 'Руины',
+        bg: ['#2d1a1a', '#4a2d2d'],
+        pathColor: '#8b6a6a',
+        path: [
+            {x: -50, y: 450}, {x: 150, y: 450}, {x: 150, y: 250}, {x: 350, y: 250},
+            {x: 350, y: 500}, {x: 550, y: 500}, {x: 550, y: 150}, {x: 800, y: 150},
+            {x: 800, y: 400}, {x: 1100, y: 400}
+        ]
+    },
+    {
+        name: 'Лава',
+        bg: ['#2d0a0a', '#5a1a1a'],
+        pathColor: '#ff6a00',
+        path: [
+            {x: -50, y: 150}, {x: 250, y: 150}, {x: 250, y: 400}, {x: 100, y: 400},
+            {x: 100, y: 600}, {x: 500, y: 600}, {x: 500, y: 200}, {x: 800, y: 200},
+            {x: 800, y: 500}, {x: 1100, y: 500}
+        ]
+    }
 ];
 
-const START_BALANCE = 100;
-let balance = START_BALANCE;
-let cart = [];
+/* =========================================================
+   КАНВАС
+   ========================================================= */
+const canvas = document.getElementById('cv');
+const ctx = canvas.getContext('2d');
+let W = 0, H = 0;
+const WORLD_W = 1100;
+const WORLD_H = 650;
+
+function resize() {
+    W = canvas.width = window.innerWidth * devicePixelRatio;
+    H = canvas.height = window.innerHeight * devicePixelRatio;
+    canvas.style.width = window.innerWidth + 'px';
+    canvas.style.height = window.innerHeight + 'px';
+    ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+    fitWorld();
+}
+
+let viewScale = 1;
+let viewOffsetX = 0;
+let viewOffsetY = 0;
+
+function fitWorld() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    viewScale = Math.min(w / WORLD_W, h / WORLD_H) * 0.98;
+    viewOffsetX = (w - WORLD_W * viewScale) / 2;
+    viewOffsetY = (h - WORLD_H * viewScale) / 2;
+}
+
+window.addEventListener('resize', resize);
+
+function screenToWorld(sx, sy) {
+    return {
+        x: (sx - viewOffsetX) / viewScale,
+        y: (sy - viewOffsetY) / viewScale
+    };
+}
+function worldToScreen(wx, wy) {
+    return {
+        x: wx * viewScale + viewOffsetX,
+        y: wy * viewScale + viewOffsetY
+    };
+}
 
 /* =========================================================
-   DOM
+   ИНИЦИАЛИЗАЦИЯ УРОВНЯ
    ========================================================= */
-const productsEl   = document.getElementById('products');
-const cartListEl   = document.getElementById('cartList');
-const balanceEl    = document.getElementById('balanceValue');
-const totalEl      = document.getElementById('cartTotal');
-const remainingEl  = document.getElementById('cartRemaining');
-const checkoutBtn  = document.getElementById('checkoutBtn');
-const toastEl      = document.getElementById('toast');
-const modalOverlay = document.getElementById('modalOverlay');
-const modalClose   = document.getElementById('modalClose');
-const modalTitle   = document.getElementById('modalTitle');
-const modalText    = document.getElementById('modalText');
-const shopScreen   = document.getElementById('shopScreen');
-const gameScreen   = document.getElementById('gameScreen');
-const subtitle     = document.getElementById('subtitle');
+function initLevel(waveNum) {
+    const map = MAPS[(waveNum - 1) % MAPS.length];
+    state.mapType = (waveNum - 1) % MAPS.length;
+    state.path = map.path;
+    state.pathLength = polylineLength(state.path);
+    state.map = map;
+
+    // Зоны для строительства — сетка
+    state.buildSpots = [];
+    for (let x = 40; x < WORLD_W - 40; x += 70) {
+        for (let y = 40; y < WORLD_H - 40; y += 70) {
+            if (!isNearPath(x, y, 45)) {
+                state.buildSpots.push({ x, y });
+            }
+        }
+    }
+
+    state.towers = [];
+    state.enemies = [];
+    state.projectiles = [];
+    state.particles = [];
+    state.floatingTexts = [];
+    state.waveSpawnQueue = [];
+    state.waveActive = false;
+    state.waveTimer = 0;
+    state.selectedTower = null;
+    state.buildingType = null;
+    updateHud();
+    updateTowerPanel();
+    showHint(`Уровень ${waveNum}: ${map.name}. Нажми на башню слева, затем на карту.`);
+}
+
+function isNearPath(x, y, pad) {
+    for (let i = 1; i < state.path.length; i++) {
+        const a = state.path[i-1], b = state.path[i];
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const len2 = dx*dx + dy*dy;
+        let t = ((x - a.x)*dx + (y - a.y)*dy) / len2;
+        t = clamp(t, 0, 1);
+        const px = a.x + dx*t, py = a.y + dy*t;
+        if (Math.hypot(x - px, y - py) < pad) return true;
+    }
+    return false;
+}
 
 /* =========================================================
-   МАГАЗИН
+   БАШНИ
    ========================================================= */
-function renderProducts() {
-    productsEl.innerHTML = '';
-    PRODUCTS.forEach((p, index) => {
-        const card = document.createElement('div');
-        card.className = 'card';
-        card.style.animationDelay = (index * 0.04) + 's';
-        card.innerHTML = `
-            <div class="card-emoji">${p.emoji}</div>
-            <div class="card-title">${p.name}</div>
-            <div class="card-price">${p.price} монет</div>
-            <button class="btn-add" data-id="${p.id}">Добавить</button>
-        `;
-        productsEl.appendChild(card);
-    });
-    document.querySelectorAll('.btn-add').forEach(btn => {
-        btn.addEventListener('click', () => addToCart(Number(btn.dataset.id)));
-    });
-    updateButtonsState();
+function canBuild(type, x, y) {
+    const cfg = TOWER_TYPES[type];
+    if (state.gold < cfg.cost) return false;
+    for (const t of state.towers) {
+        if (Math.hypot(t.x - x, t.y - y) < 30) return false;
+    }
+    for (const s of state.buildSpots) {
+        if (Math.hypot(s.x - x, s.y - y) < 20) return true;
+    }
+    return false;
 }
 
-function addToCart(id) {
-    const product = PRODUCTS.find(p => p.id === id);
-    if (!product) return;
-    if (product.price > balance) { showToast('Недостаточно монет!'); return; }
-    cart.push(id);
-    balance -= product.price;
-    renderCart(); updateBalance(); updateButtonsState();
+function buildTower(type, x, y) {
+    const cfg = TOWER_TYPES[type];
+    if (state.gold < cfg.cost) return showHint('Недостаточно золота');
+    if (!canBuild(type, x, y)) return showHint('Здесь нельзя строить');
+
+    state.gold -= cfg.cost;
+    const tower = {
+        type, x, y,
+        level: 1,
+        cooldown: 0,
+        angle: -Math.PI/2,
+        range: cfg.range,
+        damage: cfg.damage,
+        fireRate: cfg.fireRate,
+        splash: cfg.splash,
+        slow: cfg.slow || 0,
+        slowTime: cfg.slowTime || 0,
+        poison: cfg.poison || 0,
+        poisonTime: cfg.poisonTime || 0,
+        burn: cfg.burn || 0,
+        burnTime: cfg.burnTime || 0,
+        chain: cfg.chain || 0,
+        support: cfg.support || 0,
+        spent: cfg.cost,
+        buildAnim: 1,
+        flash: 0,
+        pulse: 0
+    };
+    state.towers.push(tower);
+    state.buildingType = null;
+    spawnParticles(x, y, 16, '#ffe066');
+    spawnFloatingText(x, y - 20, `-${cfg.cost}`, '#ff5a5a');
+    state.selectedTower = tower;
+    updateHud();
+    updateTowerPanel();
+    updateSelectedPanel();
 }
 
-function removeFromCart(index) {
-    const id = cart[index];
-    const product = PRODUCTS.find(p => p.id === id);
-    if (!product) return;
-    balance += product.price;
-    cart.splice(index, 1);
-    renderCart(); updateBalance(); updateButtonsState();
+function upgradeTower(tower) {
+    if (tower.level >= UPGRADE_LEVELS) return;
+    const cost = Math.round(tower.spent * 0.7);
+    if (state.gold < cost) return showHint('Недостаточно золота');
+    state.gold -= cost;
+    tower.level++;
+    tower.spent += cost;
+    tower.damage *= 1.35;
+    tower.range *= 1.1;
+    tower.fireRate *= 0.88;
+    tower.splash *= 1.2;
+    tower.flash = 1;
+    spawnParticles(tower.x, tower.y, 20, '#60a5fa');
+    spawnFloatingText(tower.x, tower.y - 25, `+Ур.${tower.level}`, '#60a5fa');
+    updateHud();
+    updateSelectedPanel();
 }
 
-function renderCart() {
-    cartListEl.innerHTML = '';
-    if (cart.length === 0) {
-        cartListEl.innerHTML = '<li class="cart-empty">Корзина пуста</li>';
-    } else {
-        cart.forEach((id, index) => {
-            const product = PRODUCTS.find(p => p.id === id);
-            if (!product) return;
-            const li = document.createElement('li');
-            li.className = 'cart-item';
-            li.innerHTML = `
-                <span class="cart-item-name">${product.emoji} ${product.name}</span>
-                <span class="cart-item-price">${product.price}</span>
-                <button class="btn-remove" title="Удалить">✕</button>
-            `;
-            li.querySelector('.btn-remove').addEventListener('click', () => removeFromCart(index));
-            cartListEl.appendChild(li);
+function sellTower(tower) {
+    const refund = Math.round(tower.spent * 0.5);
+    state.gold += refund;
+    const idx = state.towers.indexOf(tower);
+    if (idx >= 0) state.towers.splice(idx, 1);
+    spawnParticles(tower.x, tower.y, 14, '#ef4444');
+    spawnFloatingText(tower.x, tower.y - 20, `+${refund}`, '#22c55e');
+    state.selectedTower = null;
+    updateHud();
+    updateTowerPanel();
+    updateSelectedPanel();
+}
+
+/* =========================================================
+   ВРАГИ
+   ========================================================= */
+const ENEMY_TYPES = [
+    { name: 'Обычный', color: '#ef4444', hp: 30, speed: 55, reward: 6, size: 12 },
+    { name: 'Быстрый', color: '#f97316', hp: 20, speed: 90, reward: 7, size: 10 },
+    { name: 'Танк', color: '#7c3aed', hp: 90, speed: 35, reward: 12, size: 16 },
+    { name: 'Броневик', color: '#64748b', hp: 60, speed: 45, reward: 10, size: 14, armor: 3 },
+    { name: 'Летун', color: '#38bdf8', hp: 25, speed: 80, reward: 8, size: 11, flying: true },
+    { name: 'Щит', color: '#fbbf24', hp: 50, speed: 50, reward: 10, size: 13, shield: 20 },
+    { name: 'Регенератор', color: '#22c55e', hp: 45, speed: 50, reward: 10, size: 13, regen: 4 },
+    { name: 'Делитель', color: '#ec4899', hp: 40, speed: 60, reward: 9, size: 13, split: true },
+    { name: 'Невидимка', color: '#a855f7', hp: 35, speed: 70, reward: 11, size: 12, invisible: true },
+    { name: 'Огненный', color: '#f43f5e', hp: 55, speed: 55, reward: 11, size: 13 },
+    { name: 'Ледяной', color: '#0ea5e9', hp: 55, speed: 55, reward: 11, size: 13 },
+    { name: 'Босс', color: '#dc2626', hp: 600, speed: 35, reward: 80, size: 26, boss: true }
+];
+
+function spawnEnemy(typeIndex, hpMult, isBoss) {
+    const base = ENEMY_TYPES[typeIndex];
+    const hp = Math.round(base.hp * hpMult * (isBoss ? 3 : 1));
+    const enemy = {
+        type: base,
+        x: state.path[0].x,
+        y: state.path[0].y,
+        hp, maxHp: hp,
+        speed: base.speed * (0.9 + Math.random() * 0.2),
+        reward: base.reward,
+        size: base.size,
+        boss: !!base.boss,
+        armor: base.armor || 0,
+        shield: base.shield || 0,
+        maxShield: base.shield || 0,
+        regen: base.regen || 0,
+        split: base.split || false,
+        invisible: base.invisible || false,
+        flying: base.flying || false,
+        slowT: 0,
+        slowFactor: 0,
+        poisonT: 0,
+        poisonDmg: 0,
+        burnT: 0,
+        burnDmg: 0,
+        pathDist: 0,
+        dir: 1,
+        animPhase: Math.random() * Math.PI * 2,
+        dead: false,
+        hitFlash: 0
+    };
+    state.enemies.push(enemy);
+}
+
+/* =========================================================
+   ВОЛНЫ
+   ========================================================= */
+function startWave() {
+    if (state.waveActive) return;
+    state.waveActive = true;
+    const w = state.wave;
+    const isBossWave = w % 10 === 0;
+    const hpMult = 1 + (w - 1) * 0.15;
+    const count = Math.min(8 + Math.floor(w * 0.5), 40);
+
+    state.waveSpawnQueue = [];
+    for (let i = 0; i < count; i++) {
+        const typeIdx = Math.min(Math.floor(Math.random() * 11), Math.floor(w / 8));
+        state.waveSpawnQueue.push({ type: typeIdx, delay: i * 0.6, hpMult });
+    }
+    if (isBossWave) {
+        state.waveSpawnQueue.push({ type: 11, delay: count * 0.6 + 2, hpMult, isBoss: true });
+    }
+    state.waveTimer = 0;
+    updateHud();
+}
+
+/* =========================================================
+   ЧАСТИЦЫ И ЭФФЕКТЫ
+   ========================================================= */
+function spawnParticles(x, y, count, color) {
+    for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const s = rand(20, 90);
+        state.particles.push({
+            x, y,
+            vx: Math.cos(a) * s,
+            vy: Math.sin(a) * s,
+            life: rand(0.3, 0.8),
+            maxLife: 0.8,
+            color,
+            size: rand(1.5, 4)
         });
     }
-    const total = cart.reduce((sum, id) => {
-        const p = PRODUCTS.find(pr => pr.id === id);
-        return sum + (p ? p.price : 0);
-    }, 0);
-    totalEl.textContent = total;
-    remainingEl.textContent = balance;
-    checkoutBtn.disabled = cart.length === 0;
 }
 
-function updateBalance() { balanceEl.textContent = Math.floor(balance); }
-
-function updateButtonsState() {
-    document.querySelectorAll('.btn-add').forEach(btn => {
-        const id = Number(btn.dataset.id);
-        const product = PRODUCTS.find(p => p.id === id);
-        if (!product) return;
-        if (product.price > balance) { btn.disabled = true; btn.textContent = 'Мало монет'; }
-        else { btn.disabled = false; btn.textContent = 'Добавить'; }
-    });
-}
-
-let toastTimer = null;
-function showToast(text) {
-    toastEl.textContent = text;
-    toastEl.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
+function spawnFloatingText(x, y, text, color) {
+    state.floatingTexts.push({ x, y, text, color, life: 1.0, vy: -30 });
 }
 
 /* =========================================================
-   МОДАЛКА
+   ОБНОВЛЕНИЕ
    ========================================================= */
-function openModal(title, text, buttonText = 'OK') {
+function update(dt) {
+    if (state.paused || state.over) return;
+    state.gameTime += dt;
+
+    // Волна
+    if (state.waveActive) {
+        state.waveTimer += dt;
+        for (const q of state.waveSpawnQueue) {
+            if (!q.spawned && state.waveTimer >= q.delay) {
+                q.spawned = true;
+                spawnEnemy(q.type, q.hpMult, q.isBoss);
+            }
+        }
+        if (state.waveSpawnQueue.every(q => q.spawned) && state.enemies.length === 0) {
+            // Волна окончена
+            state.waveActive = false;
+            state.gold += CFG.WAVE_BONUS;
+            spawnFloatingText(WORLD_W/2, WORLD_H/2, `+${CFG.WAVE_BONUS} бонус`, '#22c55e');
+            if (state.wave >= CFG.TOTAL_WAVES) {
+                state.won = true;
+                state.over = true;
+                showModal('ПОБЕДА!', 'Вы защитили базу на всех 100 уровнях!', 'Играть заново');
+            } else {
+                state.wave++;
+                initLevel(state.wave);
+                showHint(`Уровень ${state.wave}: нажми «Начать волну»`);
+            }
+        }
+    }
+
+    // Враги
+    for (const e of state.enemies) {
+        if (e.dead) continue;
+        e.hitFlash = Math.max(0, e.hitFlash - dt);
+        e.animPhase += dt * 4;
+
+        // Статусы
+        if (e.slowT > 0) { e.slowT -= dt; }
+        if (e.poisonT > 0) {
+            e.poisonT -= dt;
+            e.hp -= e.poisonDmg * dt;
+        }
+        if (e.burnT > 0) {
+            e.burnT -= dt;
+            e.hp -= e.burnDmg * dt;
+        }
+        if (e.regen > 0 && e.hp < e.maxHp) e.hp = Math.min(e.maxHp, e.hp + e.regen * dt);
+
+        // Движение
+        let speed = e.speed;
+        if (e.slowT > 0) speed *= e.slowFactor;
+        const d = speed * dt;
+        e.pathDist += d;
+
+        // Если враг на конце пути — урон базе
+        if (e.pathDist >= state.pathLength) {
+            const dmg = e.boss ? 5 : 1;
+            state.hp -= dmg;
+            e.dead = true;
+            spawnFloatingText(state.path[state.path.length-1].x, state.path[state.path.length-1].y, `-${dmg} HP`, '#ff5a5a');
+            if (state.hp <= 0) {
+                state.hp = 0;
+                state.over = true;
+                showModal('ПОРАЖЕНИЕ', 'База пала...', 'Играть заново');
+            }
+            continue;
+        }
+
+        const pos = pointOnPolyline(state.path, e.pathDist);
+        e.x = pos.x;
+        e.y = pos.y;
+
+        if (e.hp <= 0) {
+            e.dead = true;
+            state.gold += e.reward;
+            spawnFloatingText(e.x, e.y - 10, `+${e.reward}`, '#ffe066');
+            spawnParticles(e.x, e.y, e.boss ? 40 : 10, e.type.color);
+            if (e.split) {
+                for (let i = 0; i < 2; i++) {
+                    const sub = {...e, hp: e.maxHp * 0.4, maxHp: e.maxHp * 0.4, size: e.size * 0.7, split: false, dead: false, reward: Math.round(e.reward * 0.5)};
+                    state.enemies.push(sub);
+                }
+            }
+            updateHud();
+        }
+    }
+    state.enemies = state.enemies.filter(e => !e.dead);
+
+    // Башни
+    for (const t of state.towers) {
+        t.buildAnim = Math.max(0, t.buildAnim - dt * 2);
+        t.flash = Math.max(0, t.flash - dt * 3);
+        t.cooldown -= dt;
+
+        if (t.support > 0) continue;
+
+        // Ищем цель
+        const target = findTarget(t);
+        if (target) {
+            t.angle = Math.atan2(target.y - t.y, target.x - t.x);
+            if (t.cooldown <= 0) {
+                t.cooldown = t.fireRate;
+                fireTower(t, target);
+            }
+        }
+    }
+
+    // Снаряды
+    for (const p of state.projectiles) {
+        p.life -= dt;
+        if (p.type === 'beam' || p.type === 'lightning') {
+            // Мгновенный луч — просто ждём
+            if (p.life <= 0) p.dead = true;
+            continue;
+        }
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        // Попадание
+        let hit = false;
+        for (const e of state.enemies) {
+            if (e.dead) continue;
+            if (Math.hypot(e.x - p.x, e.y - p.y) < e.size + 6) {
+                hit = true;
+                applyHit(p, e);
+                break;
+            }
+        }
+        if (hit || p.life <= 0) p.dead = true;
+    }
+    state.projectiles = state.projectiles.filter(p => !p.dead);
+
+    // Частицы
+    for (const pt of state.particles) {
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.vx *= 0.96;
+        pt.vy *= 0.96;
+        pt.life -= dt;
+    }
+    state.particles = state.particles.filter(p => p.life > 0);
+
+    // Всплывающий текст
+    for (const ft of state.floatingTexts) {
+        ft.y += ft.vy * dt;
+        ft.life -= dt;
+    }
+    state.floatingTexts = state.floatingTexts.filter(f => f.life > 0);
+}
+
+function findTarget(tower) {
+    let best = null;
+    let bestDist = Infinity;
+    for (const e of state.enemies) {
+        if (e.dead) continue;
+        if (e.flying && tower.type !== 'sniper' && tower.type !== 'tesla') continue;
+        const d = Math.hypot(e.x - tower.x, e.y - tower.y);
+        if (d <= tower.range && d < bestDist) {
+            best = e;
+            bestDist = d;
+        }
+    }
+    return best;
+}
+
+function fireTower(tower, target) {
+    const cfg = TOWER_TYPES[tower.type];
+
+    if (tower.type === 'sniper') {
+        // Луч
+        state.projectiles.push({
+            type: 'beam', x1: tower.x, y1: tower.y, x2: target.x, y2: target.y,
+            life: 0.12, maxLife: 0.12, color: cfg.color
+        });
+        applyDamage(target, tower.damage);
+        tower.flash = 1;
+        return;
+    }
+
+    if (tower.type === 'tesla') {
+        // Цепная молния
+        const targets = [target];
+        let cur = target;
+        for (let i = 1; i < tower.chain; i++) {
+            let next = null, nd = 100;
+            for (const e of state.enemies) {
+                if (e.dead || targets.includes(e)) continue;
+                const d = Math.hypot(e.x - cur.x, e.y - cur.y);
+                if (d < nd) { nd = d; next = e; }
+            }
+            if (!next) break;
+            targets.push(next);
+            cur = next;
+        }
+        let prev = {x: tower.x, y: tower.y};
+        for (const tgt of targets) {
+            state.projectiles.push({
+                type: 'lightning', x1: prev.x, y1: prev.y, x2: tgt.x, y2: tgt.y,
+                life: 0.15, maxLife: 0.15, color: cfg.color
+            });
+            applyDamage(tgt, tower.damage);
+            prev = tgt;
+        }
+        tower.flash = 1;
+        return;
+    }
+
+    if (tower.type === 'support') return;
+
+    // Снаряд
+    const angle = Math.atan2(target.y - tower.y, target.x - tower.x);
+    const speed = 420;
+    let pType = 'bullet';
+    if (tower.type === 'cannon' || tower.type === 'fire') pType = 'shell';
+    else if (tower.type === 'ice') pType = 'ice';
+    else if (tower.type === 'poison') pType = 'poison';
+
+    state.projectiles.push({
+        type: pType,
+        x: tower.x, y: tower.y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        life: 1.5,
+        damage: tower.damage,
+        splash: tower.splash,
+        slow: tower.slow,
+        slowTime: tower.slowTime,
+        poison: tower.poison,
+        poisonTime: tower.poisonTime,
+        burn: tower.burn,
+        burnTime: tower.burnTime,
+        color: cfg.color,
+        angle
+    });
+    tower.flash = 1;
+}
+
+function applyHit(p, enemy) {
+    applyDamage(enemy, p.damage);
+    if (p.slow) {
+        enemy.slowT = p.slowTime;
+        enemy.slowFactor = 1 - p.slow;
+    }
+    if (p.poison) {
+        enemy.poisonT = p.poisonTime;
+        enemy.poisonDmg = p.poison;
+    }
+    if (p.burn) {
+        enemy.burnT = p.burnTime;
+        enemy.burnDmg = p.burn;
+    }
+    spawnParticles(p.x, p.y, 6, p.color);
+    if (p.splash > 0) {
+        for (const e of state.enemies) {
+            if (e === enemy || e.dead) continue;
+            if (Math.hypot(e.x - p.x, e.y - p.y) < p.splash) {
+                applyDamage(e, p.damage * 0.5);
+            }
+        }
+        spawnParticles(p.x, p.y, 20, '#f97316');
+    }
+}
+
+function applyDamage(enemy, dmg) {
+    let d = dmg;
+    if (enemy.armor > 0) d = Math.max(1, d - enemy.armor);
+    enemy.hp -= d;
+    enemy.hitFlash = 0.15;
+    spawnFloatingText(enemy.x + rand(-6, 6), enemy.y - 10, `-${Math.round(d)}`, '#fff');
+}
+
+/* =========================================================
+   РЕНДЕР
+   ========================================================= */
+function draw() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    ctx.clearRect(0, 0, w, h);
+
+    ctx.save();
+    ctx.translate(viewOffsetX, viewOffsetY);
+    ctx.scale(viewScale, viewScale);
+
+    drawBackground();
+    drawPath();
+    drawBuildSpots();
+    drawTowers();
+    drawEnemies();
+    drawProjectiles();
+    drawParticles();
+    drawFloatingTexts();
+
+    ctx.restore();
+}
+
+function drawBackground() {
+    const map = state.map || MAPS[0];
+    const grad = ctx.createLinearGradient(0, 0, 0, WORLD_H);
+    grad.addColorStop(0, map.bg[0]);
+    grad.addColorStop(1, map.bg[1]);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+    // Трава/декор
+    ctx.globalAlpha = 0.15;
+    ctx.fillStyle = '#fff';
+    for (let i = 0; i < 60; i++) {
+        const x = (i * 137) % WORLD_W;
+        const y = (i * 89) % WORLD_H;
+        ctx.beginPath();
+        ctx.arc(x, y, 2, 0, Math.PI * 2);
+        ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // Облака
+    const t = state.gameTime * 10;
+    ctx.globalAlpha = 0.08;
+    ctx.fillStyle = '#fff';
+    for (let i = 0; i < 5; i++) {
+        const cx = ((i * 260 + t) % (WORLD_W + 200)) - 100;
+        const cy = 60 + i * 50;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, 70, 20, 0, 0, Math.PI * 2);
+        ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+}
+
+function drawPath() {
+    const map = state.map || MAPS[0];
+    ctx.lineWidth = 42;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = map.pathColor;
+    ctx.shadowColor = 'rgba(0,0,0,0.4)';
+    ctx.shadowBlur = 10;
+    ctx.beginPath();
+    state.path.forEach((p, i) => {
+        if (i === 0) ctx.moveTo(p.x, p.y);
+        else ctx.lineTo(p.x, p.y);
+    });
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // Внутренняя полоса
+    ctx.lineWidth = 26;
+    ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+    ctx.stroke();
+}
+
+function drawBuildSpots() {
+    if (!state.buildingType) return;
+    for (const s of state.buildSpots) {
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, 18, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.12)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,224,102,0.6)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+    }
+}
+
+function drawTowers() {
+    for (const t of state.towers) {
+        const cfg = TOWER_TYPES[t.type];
+        const anim = t.buildAnim;
+        const scale = anim > 0 ? 1 - anim * 0.5 : 1;
+
+        ctx.save();
+        ctx.translate(t.x, t.y);
+        ctx.scale(scale, scale);
+
+        // Тень
+        ctx.beginPath();
+        ctx.ellipse(0, 14, 22, 8, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0,0,0,0.35)';
+        ctx.fill();
+
+        // База
+        ctx.beginPath();
+        ctx.arc(0, 0, 20, 0, Math.PI * 2);
+        ctx.fillStyle = '#1e293b';
+        ctx.fill();
+        ctx.strokeStyle = cfg.color;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Ствол
+        if (t.type !== 'support') {
+            ctx.save();
+            ctx.rotate(t.angle);
+            ctx.fillStyle = cfg.color;
+            ctx.fillRect(0, -4, 26, 8);
+            ctx.restore();
+        }
+
+        // Вспышка выстрела
+        if (t.flash > 0) {
+            ctx.beginPath();
+            ctx.arc(0, 0, 26 + t.flash * 10, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255,255,255,${t.flash * 0.4})`;
+            ctx.fill();
+        }
+
+        // Иконка
+        ctx.font = '16px Arial';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(cfg.icon, 0, 0);
+
+        // Уровень
+        if (t.level > 1) {
+            ctx.font = 'bold 10px Arial';
+            ctx.fillStyle = '#ffe066';
+            ctx.fillText(`★${t.level}`, 0, 28);
+        }
+
+        ctx.restore();
+    }
+}
+
+function drawEnemies() {
+    for (const e of state.enemies) {
+        ctx.save();
+        ctx.translate(e.x, e.y);
+
+        const bob = Math.sin(e.animPhase) * 2;
+        ctx.translate(0, bob);
+
+        // Тень
+        ctx.beginPath();
+        ctx.ellipse(0, e.size + 4, e.size * 0.8, e.size * 0.3, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0,0,0,0.3)';
+        ctx.fill();
+
+        // Тело
+        const flash = e.hitFlash > 0 ? '#fff' : e.type.color;
+        ctx.beginPath();
+        ctx.arc(0, 0, e.size, 0, Math.PI * 2);
+        ctx.fillStyle = flash;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(0,0,0,0.4)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Босс — корона
+        if (e.boss) {
+            ctx.font = '18px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('👑', 0, -e.size - 6);
+        }
+
+        // Щит
+        if (e.shield > 0) {
+            ctx.beginPath();
+            ctx.arc(0, 0, e.size + 4, 0, Math.PI * 2);
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+        }
+
+        // Полоса HP
+        const hpW = 30;
+        ctx.fillStyle = 'rgba(0,0,0,0.6)';
+        ctx.fillRect(-hpW/2, -e.size - 10, hpW, 4);
+        ctx.fillStyle = '#22c55e';
+        ctx.fillRect(-hpW/2, -e.size - 10, hpW * clamp(e.hp / e.maxHp, 0, 1), 4);
+
+        ctx.restore();
+    }
+}
+
+function drawProjectiles() {
+    for (const p of state.projectiles) {
+        if (p.type === 'beam' || p.type === 'lightning') {
+            const alpha = p.life / p.maxLife;
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.strokeStyle = p.color;
+            ctx.lineWidth = p.type === 'lightning' ? 4 : 2;
+            ctx.shadowColor = p.color;
+            ctx.shadowBlur = 12;
+            ctx.beginPath();
+            ctx.moveTo(p.x1, p.y1);
+            ctx.lineTo(p.x2, p.y2);
+            ctx.stroke();
+            ctx.restore();
+        } else {
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.angle || 0);
+            ctx.beginPath();
+            ctx.arc(0, 0, 4, 0, Math.PI * 2);
+            ctx.fillStyle = p.color;
+            ctx.shadowColor = p.color;
+            ctx.shadowBlur = 10;
+            ctx.fill();
+            ctx.restore();
+        }
+    }
+}
+
+function drawParticles() {
+    for (const p of state.particles) {
+        const alpha = clamp(p.life / p.maxLife, 0, 1);
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+}
+
+function drawFloatingTexts() {
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 14px Arial';
+    for (const ft of state.floatingTexts) {
+        const alpha = clamp(ft.life, 0, 1);
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = ft.color;
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = 3;
+        ctx.strokeText(ft.text, ft.x, ft.y);
+        ctx.fillText(ft.text, ft.x, ft.y);
+    }
+    ctx.globalAlpha = 1;
+}
+
+/* =========================================================
+   UI
+   ========================================================= */
+const hudGold = document.getElementById('hudGold');
+const hudHp = document.getElementById('hudHp');
+const hudWave = document.getElementById('hudWave');
+const towerPanel = document.getElementById('towerPanel');
+const selectedPanel = document.getElementById('selectedPanel');
+const selTitle = document.getElementById('selTitle');
+const selStats = document.getElementById('selStats');
+const btnUpgrade = document.getElementById('btnUpgrade');
+const btnSell = document.getElementById('btnSell');
+const hintEl = document.getElementById('hint');
+const overlay = document.getElementById('overlay');
+const modalTitle = document.getElementById('modalTitle');
+const modalText = document.getElementById('modalText');
+const modalBtn = document.getElementById('modalBtn');
+
+function updateHud() {
+    hudGold.textContent = Math.floor(state.gold);
+    hudHp.textContent = state.hp;
+    hudWave.textContent = state.wave;
+}
+
+function updateTowerPanel() {
+    towerPanel.innerHTML = '';
+    for (const key in TOWER_TYPES) {
+        const cfg = TOWER_TYPES[key];
+        const card = document.createElement('div');
+        card.className = 'tower-card';
+        if (state.gold < cfg.cost) card.classList.add('disabled');
+        if (state.buildingType === key) card.classList.add('active');
+        card.innerHTML = `
+            <div class="tower-icon">${cfg.icon}</div>
+            <div class="tower-info">
+                <div class="tower-name">${cfg.name}</div>
+                <div class="tower-price">${cfg.cost} 🪙</div>
+            </div>
+        `;
+        card.addEventListener('click', () => {
+            if (state.gold < cfg.cost) return showHint('Недостаточно золота');
+            state.buildingType = key;
+            state.selectedTower = null;
+            updateSelectedPanel();
+            updateTowerPanel();
+            showHint(`Выбрана: ${cfg.name}. Кликни по карте, чтобы построить.`);
+        });
+        towerPanel.appendChild(card);
+    }
+}
+
+function updateSelectedPanel() {
+    if (!state.selectedTower) {
+        selectedPanel.classList.remove('show');
+        return;
+    }
+    const t = state.selectedTower;
+    const cfg = TOWER_TYPES[t.type];
+    selectedPanel.classList.add('show');
+    selTitle.textContent = `${cfg.name} ★${t.level}`;
+    selStats.innerHTML = `
+        Урон: ${Math.round(t.damage)}<br>
+        Дальность: ${Math.round(t.range)}<br>
+        Скорость: ${(1/t.fireRate).toFixed(2)}/с
+    `;
+    if (t.level >= UPGRADE_LEVELS) {
+        btnUpgrade.disabled = true;
+        btnUpgrade.textContent = 'Макс. уровень';
+    } else {
+        const cost = Math.round(t.spent * 0.7);
+        btnUpgrade.disabled = state.gold < cost;
+        btnUpgrade.textContent = `Улучшить (${cost})`;
+    }
+    const refund = Math.round(t.spent * 0.5);
+    btnSell.textContent = `Продать (+${refund})`;
+}
+
+let hintTimer = null;
+function showHint(text) {
+    hintEl.textContent = text;
+    hintEl.classList.add('show');
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(() => hintEl.classList.remove('show'), 2500);
+}
+
+function showModal(title, text, btnText) {
     modalTitle.textContent = title;
     modalText.textContent = text;
-    modalClose.textContent = buttonText;
-    modalOverlay.classList.add('open');
+    modalBtn.textContent = btnText;
+    overlay.classList.add('show');
 }
-function closeModal() { modalOverlay.classList.remove('open'); }
+
+btnUpgrade.addEventListener('click', () => {
+    if (state.selectedTower) upgradeTower(state.selectedTower);
+});
+btnSell.addEventListener('click', () => {
+    if (state.selectedTower) sellTower(state.selectedTower);
+});
+
+document.getElementById('btnPause').addEventListener('click', () => {
+    state.paused = !state.paused;
+    document.getElementById('btnPause').textContent = state.paused ? '▶' : '⏸';
+});
+
+document.getElementById('btnSpeed').addEventListener('click', () => {
+    state.speed = state.speed === 1 ? 2 : (state.speed === 2 ? 4 : 1);
+    document.getElementById('btnSpeed').textContent = `x${state.speed}`;
+});
+
+modalBtn.addEventListener('click', () => {
+    overlay.classList.remove('show');
+    restartGame();
+});
 
 /* =========================================================
-   ИГРА
+   ВВОД
    ========================================================= */
-let gameCoins = 0;
-let coinInterval = 10000;
-let baseClick = 0.1;
-let clickAdds = 0;
-let clickMult = 1;
-let clickValue = 0.1;
-let coffeeLevel = 1;
-let coffeePrice = 40;
-let energyMultiplier = 1;
-let krocsMultiplier = 1;
-let berserkMultiplier = 1;
-let berserkTimeout = null;
-let smokeCooldown = false;
-let passiveIncomeMult = 1;
-let doubleClick = false;
-let stage = 1;
+canvas.addEventListener('pointerdown', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const sx = e.clientX - rect.left;
+    const sy = e.clientY - rect.top;
+    const w = screenToWorld(sx, sy);
 
-const workerEl = document.getElementById('worker');
-const worker2El = document.getElementById('worker2');
-const clickerBtn = document.getElementById('clickerBtn');
-const clickerHint = document.getElementById('clickerHint');
-const goHomeBtn = document.getElementById('goHomeBtn');
-const buffPhone = document.getElementById('buffPhone');
-const buffEnergy = document.getElementById('buffEnergy');
-const buffKrocs = document.getElementById('buffKrocs');
-const buffSmoke = document.getElementById('buffSmoke');
-const buffCoffee = document.getElementById('buffCoffee');
-const coffeePriceEl = document.getElementById('coffeePrice');
-const phoneRightSvg = document.getElementById('phoneRightSvg');
-const energySvg = document.getElementById('energySvg');
-const krocsSvg = document.getElementById('krocsSvg');
-const gameShopList = document.getElementById('gameShopList');
-const incomeWave = document.getElementById('incomeWave');
-
-function recalcClick() {
-    const fromCoffee = 0.1 * (coffeeLevel - 1);
-    clickValue = (baseClick + clickAdds + fromCoffee) * clickMult;
-    if (doubleClick) clickValue *= 2;
-    clickerBtn.textContent = `+${clickValue.toFixed(1)} монеты`;
-    clickerHint.textContent = `Клик: +${clickValue.toFixed(1)}. Пассивный множитель: x${passiveIncomeMult.toFixed(2)}`;
-}
-
-function startGame() {
-    shopScreen.classList.add('hidden');
-    gameScreen.classList.remove('hidden');
-    subtitle.textContent = 'Фарми монеты и иди домой!';
-    gameCoins = balance;
-    updateGameBalance();
-    startCoinTimer();
-    renderGameShop();
-    recalcClick();
-}
-
-function updateGameBalance() {
-    balanceEl.textContent = Math.floor(gameCoins);
-    const need = stage === 1 ? 9000 : 30000;
-    goHomeBtn.disabled = gameCoins < need;
-    goHomeBtn.textContent = `УЙТИ ДОМОЙ — ${need}`;
-}
-
-function startCoinTimer() {
-    if (window._coinTimer) clearInterval(window._coinTimer);
-    window._coinTimer = setInterval(() => {
-        const total = passiveIncomeMult * energyMultiplier * krocsMultiplier * berserkMultiplier;
-        gameCoins += total;
-        updateGameBalance();
-        spawnCoinVisual();
-        triggerIncomeWave();
-    }, coinInterval);
-}
-
-function spawnCoinVisual() {
-    const el = document.createElement('div');
-    el.className = 'floating-coin';
-    el.textContent = '🪙';
-    const rect = workerEl.getBoundingClientRect();
-    el.style.left = (rect.left + rect.width / 2) + 'px';
-    el.style.top = (rect.top + 20) + 'px';
-    document.body.appendChild(el);
-    setTimeout(() => el.remove(), 900);
-}
-
-function triggerIncomeWave() {
-    incomeWave.classList.remove('animate');
-    void incomeWave.offsetWidth;
-    incomeWave.classList.add('animate');
-}
-
-function spawnSparks(x, y) {
-    for (let i = 0; i < 12; i++) {
-        const s = document.createElement('div');
-        s.className = 'spark';
-        const angle = Math.random() * Math.PI * 2;
-        const dist = 30 + Math.random() * 70;
-        s.style.left = x + 'px';
-        s.style.top = y + 'px';
-        s.style.background = i % 3 === 0 ? '#ffffff' : (i % 2 ? '#ffe066' : '#ff8a00');
-        s.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
-        s.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
-        document.body.appendChild(s);
-        setTimeout(() => s.remove(), 600);
-    }
-}
-
-clickerBtn.addEventListener('click', (e) => {
-    let add = clickValue;
-    if (doubleClick) add *= 2;
-    gameCoins += add;
-    updateGameBalance();
-    spawnCoinVisual();
-    spawnSparks(e.clientX, e.clientY);
-});
-
-function renderGameShop() {
-    gameShopList.innerHTML = '';
-    PRODUCTS.forEach(p => {
-        const item = document.createElement('div');
-        item.className = 'game-shop-item';
-        item.innerHTML = `
-            <span class="name">${p.emoji} ${p.name} — <small>${p.desc}</small></span>
-            <span class="price">${p.price}</span>
-            <button class="btn-game-buy" data-id="${p.id}">Купить</button>
-        `;
-        gameShopList.appendChild(item);
-    });
-    document.querySelectorAll('.btn-game-buy').forEach(btn => {
-        btn.addEventListener('click', () => buyPassive(Number(btn.dataset.id)));
-    });
-}
-
-function buyPassive(id) {
-    const product = PRODUCTS.find(p => p.id === id);
-    if (!product) return;
-    if (product.price > gameCoins) { showToast('Недостаточно монет!'); return; }
-    gameCoins -= product.price;
-    updateGameBalance();
-
-    if (product.passive === 'income') passiveIncomeMult += product.value;
-    else if (product.passive === 'clickMult') clickMult *= product.value;
-    else if (product.passive === 'clickAdd') clickAdds += product.value;
-    else if (product.passive === 'doubleClick') doubleClick = true;
-    else if (product.passive === 'secondManager') {
-        worker2El.style.display = 'block';
-        passiveIncomeMult += 1;
-    }
-
-    const btn = document.querySelector(`.btn-game-buy[data-id="${id}"]`);
-    if (btn) { btn.disabled = true; btn.textContent = 'Куплено'; }
-
-    recalcClick();
-    showToast(`Куплено: ${product.name}`);
-}
-
-/* --- Баф: Второй телефон --- */
-buffPhone.addEventListener('click', () => {
-    if (gameCoins < 100) return showToast('Недостаточно монет!');
-    gameCoins -= 100;
-    phoneRightSvg.style.display = 'block';
-    coinInterval = 5000;
-    startCoinTimer();
-    updateGameBalance();
-    buffPhone.disabled = true; buffPhone.textContent = 'Куплено';
-    showToast('Второй телефон! Дозвон каждые 5 сек.');
-});
-
-/* --- Баф: Энергетик --- */
-buffEnergy.addEventListener('click', () => {
-    if (gameCoins < 110) return showToast('Недостаточно монет!');
-    gameCoins -= 110;
-    energySvg.style.display = 'block';
-    energyMultiplier = 1.15;
-    updateGameBalance();
-    buffEnergy.disabled = true; buffEnergy.textContent = 'Куплено';
-    showToast('Энергетик! +15% к пассиву.');
-});
-
-/* --- Баф: Кроксы --- */
-buffKrocs.addEventListener('click', () => {
-    if (gameCoins < 200) return showToast('Недостаточно монет!');
-    gameCoins -= 200;
-    krocsSvg.style.display = 'block';
-    krocsMultiplier = 1.1;
-    updateGameBalance();
-    buffKrocs.disabled = true; buffKrocs.textContent = 'Куплено';
-    showToast('Кроксы! +10% к фарму.');
-});
-
-/* --- Баф: Сигаретка (Берсерк) --- */
-buffSmoke.addEventListener('click', () => {
-    if (smokeCooldown) return showToast('Сигаретка на перекуре...');
-    if (gameCoins < 5) return showToast('Недостаточно монет!');
-    gameCoins -= 5; updateGameBalance();
-
-    workerEl.classList.add('smoking');
-    berserkMultiplier = 2;
-    showToast('Берсерк! x2 к пассиву на 30 сек.');
-
-    if (berserkTimeout) clearTimeout(berserkTimeout);
-    berserkTimeout = setTimeout(() => {
-        workerEl.classList.remove('smoking');
-        berserkMultiplier = 1;
-        smokeCooldown = false;
-        buffSmoke.disabled = false;
-        buffSmoke.textContent = 'Купить';
-        showToast('Берсерк закончился.');
-    }, 30000);
-
-    smokeCooldown = true;
-    buffSmoke.disabled = true;
-    buffSmoke.textContent = 'КД 3:00';
-    let cd = 180;
-    const cdTimer = setInterval(() => {
-        cd--;
-        const m = Math.floor(cd / 60), s = cd % 60;
-        buffSmoke.textContent = `КД ${m}:${String(s).padStart(2, '0')}`;
-        if (cd <= 0) {
-            clearInterval(cdTimer);
-            smokeCooldown = false;
-            buffSmoke.disabled = false;
-            buffSmoke.textContent = 'Купить';
+    // Проверяем клик по башне
+    for (const t of state.towers) {
+        if (Math.hypot(t.x - w.x, t.y - w.y) < 24) {
+            state.selectedTower = t;
+            state.buildingType = null;
+            updateSelectedPanel();
+            updateTowerPanel();
+            return;
         }
-    }, 1000);
-});
-
-/* --- Баф: Кофе --- */
-buffCoffee.addEventListener('click', () => {
-    if (gameCoins < coffeePrice) return showToast('Недостаточно монет!');
-    gameCoins -= coffeePrice;
-    coffeeLevel++;
-    coffeePrice = Math.round(coffeePrice * 1.2);
-    coffeePriceEl.textContent = coffeePrice;
-    recalcClick();
-    updateGameBalance();
-    showToast(`Кофе ур. ${coffeeLevel - 1}!`);
-});
-
-/* =========================================================
-   СНЕГ
-   ========================================================= */
-const canvas = document.getElementById('snow');
-const ctx = canvas.getContext('2d');
-let flakes = [];
-let W = 0, H = 0;
-
-function resizeCanvas() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
-function createFlakes() {
-    flakes = [];
-    const count = Math.floor((window.innerWidth * window.innerHeight) / 26000);
-    const total = Math.max(25, Math.min(90, count));
-    for (let i = 0; i < total; i++) {
-        flakes.push({
-            x: Math.random() * W, y: Math.random() * H,
-            r: 1 + Math.random() * 3.5,
-            speedY: 0.4 + Math.random() * 1.1,
-            speedX: (Math.random() - 0.5) * 0.6,
-            drift: Math.random() * Math.PI * 2,
-            driftSpeed: 0.008 + Math.random() * 0.012,
-            opacity: 0.35 + Math.random() * 0.55
-        });
     }
-}
-function drawSnow() {
-    ctx.clearRect(0, 0, W, H);
-    for (const f of flakes) {
-        f.y += f.speedY;
-        f.drift += f.driftSpeed;
-        f.x += f.speedX + Math.sin(f.drift) * 0.4;
-        if (f.y > H + 10) { f.y = -10; f.x = Math.random() * W; }
-        if (f.x < -10) f.x = W + 10;
-        if (f.x > W + 10) f.x = -10;
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255,255,255,${f.opacity})`;
-        ctx.shadowColor = 'rgba(255,255,255,0.6)';
-        ctx.shadowBlur = 6;
-        ctx.fill();
-        ctx.shadowBlur = 0;
-    }
-    requestAnimationFrame(drawSnow);
-}
-window.addEventListener('resize', () => { resizeCanvas(); createFlakes(); });
-resizeCanvas(); createFlakes(); drawSnow();
 
-/* =========================================================
-   ОФОРМЛЕНИЕ ЗАКАЗА
-   ========================================================= */
-let modalAction = null;
-
-checkoutBtn.addEventListener('click', () => {
-    if (cart.length === 0) return;
-    openModal('ГОТОВО!', 'Ваш идеальный боец собран!', 'В ПЕРЕД!');
-    modalAction = 'startGame';
-    launchConfetti();
-});
-
-modalClose.addEventListener('click', () => {
-    closeModal();
-    if (modalAction === 'startGame') {
-        modalAction = null;
-        cart.forEach(id => {
-            const p = PRODUCTS.find(pr => pr.id === id);
-            if (!p) return;
-            if (p.passive === 'income') passiveIncomeMult += p.value;
-            else if (p.passive === 'clickMult') clickMult *= p.value;
-            else if (p.passive === 'clickAdd') clickAdds += p.value;
-            else if (p.passive === 'doubleClick') doubleClick = true;
-            else if (p.passive === 'secondManager') worker2El.style.display = 'block';
-        });
-        cart = [];
-        startGame();
-    } else if (modalAction === 'stage2') {
-        modalAction = null;
-        stage = 2;
-        updateGameBalance();
-        showToast('Вторая стадия: нужно 30 000 монет!');
-    }
-});
-
-function launchConfetti() {
-    const colors = ['#ffe066', '#ff5a5a', '#4ade80', '#60a5fa', '#f472b6', '#ffffff'];
-    for (let i = 0; i < 60; i++) {
-        const piece = document.createElement('div');
-        piece.className = 'confetti';
-        piece.style.left = Math.random() * 100 + 'vw';
-        piece.style.top = '-20px';
-        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
-        piece.style.animationDuration = (1.8 + Math.random() * 1.8) + 's';
-        piece.style.animationDelay = (Math.random() * 0.4) + 's';
-        piece.style.width = (6 + Math.random() * 8) + 'px';
-        piece.style.height = (10 + Math.random() * 10) + 'px';
-        document.body.appendChild(piece);
-        setTimeout(() => piece.remove(), 4200);
-    }
-}
-
-/* =========================================================
-   КНОПКА «УЙТИ ДОМОЙ»
-   ========================================================= */
-goHomeBtn.addEventListener('click', () => {
-    if (stage === 1) {
-        if (gameCoins < 9000) return showToast('Нужно 9000 монет!');
-        gameCoins -= 9000;
-        updateGameBalance();
-        openModal('А ты звоночки добил?', 'Нужно заработать ещё 30 000 монет!', 'ЛАДНО');
-        modalAction = 'stage2';
-    } else {
-        if (gameCoins < 30000) return showToast('Нужно 30 000 монет!');
-        gameCoins -= 30000;
-        updateGameBalance();
-        openModal('ПОЗДРАВЛЯЕМ!', 'Можете идти домой.', 'ЗАКРЫТЬ');
-    }
-});
-
-/* =========================================================
-   СОХРАНЕНИЕ
-   ========================================================= */
-const SAVE_KEY = 'salesDeptSave_v2';
-
-function saveState() {
-    const state = {
-        balance, cart, gameCoins,
-        baseClick, clickAdds, clickMult,
-        coffeeLevel, coffeePrice,
-        energyMultiplier, krocsMultiplier,
-        passiveIncomeMult, doubleClick, stage,
-        boughtPassives: PRODUCTS.filter(p => {
-            const btn = document.querySelector(`.btn-game-buy[data-id="${p.id}"]`);
-            return btn && btn.disabled;
-        }).map(p => p.id),
-        buffPhoneBought: buffPhone.disabled,
-        buffEnergyBought: buffEnergy.disabled,
-        buffKrocsBought: buffKrocs.disabled,
-        worker2Visible: worker2El.style.display === 'block',
-        phoneRightVisible: phoneRightSvg.style.display === 'block',
-        energyVisible: energySvg.style.display === 'block',
-        krocsVisible: krocsSvg.style.display === 'block'
-    };
-    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
-}
-
-function loadState() {
-    const raw = localStorage.getItem(SAVE_KEY);
-    if (!raw) return false;
-    try {
-        const s = JSON.parse(raw);
-        balance = s.balance ?? START_BALANCE;
-        cart = s.cart ?? [];
-        gameCoins = s.gameCoins ?? 0;
-        baseClick = s.baseClick ?? 0.1;
-        clickAdds = s.clickAdds ?? 0;
-        clickMult = s.clickMult ?? 1;
-        coffeeLevel = s.coffeeLevel ?? 1;
-        coffeePrice = s.coffeePrice ?? 40;
-        energyMultiplier = s.energyMultiplier ?? 1;
-        krocsMultiplier = s.krocsMultiplier ?? 1;
-        passiveIncomeMult = s.passiveIncomeMult ?? 1;
-        doubleClick = s.doubleClick ?? false;
-        stage = s.stage ?? 1;
-
-        if (s.buffPhoneBought) { buffPhone.disabled = true; buffPhone.textContent = 'Куплено'; phoneRightSvg.style.display = 'block'; coinInterval = 5000; }
-        if (s.buffEnergyBought) { buffEnergy.disabled = true; buffEnergy.textContent = 'Куплено'; energySvg.style.display = 'block'; }
-        if (s.buffKrocsBought) { buffKrocs.disabled = true; buffKrocs.textContent = 'Куплено'; krocsSvg.style.display = 'block'; }
-        if (s.worker2Visible) worker2El.style.display = 'block';
-
-        if (s.boughtPassives) {
-            s.boughtPassives.forEach(id => {
-                const btn = document.querySelector(`.btn-game-buy[data-id="${id}"]`);
-                if (btn) { btn.disabled = true; btn.textContent = 'Куплено'; }
-            });
+    // Строительство
+    if (state.buildingType) {
+        const type = state.buildingType;
+        // Ищем ближайшую точку
+        let best = null, bestD = 40;
+        for (const s of state.buildSpots) {
+            const d = Math.hypot(s.x - w.x, s.y - w.y);
+            if (d < bestD) { bestD = d; best = s; }
         }
-
-        coffeePriceEl.textContent = coffeePrice;
-        recalcClick();
-        return true;
-    } catch (e) {
-        console.warn('Ошибка загрузки:', e);
-        return false;
+        if (best) {
+            buildTower(type, best.x, best.y);
+        } else {
+            showHint('Слишком далеко от зоны строительства');
+        }
+        return;
     }
-}
 
-setInterval(saveState, 5000);
-window.addEventListener('beforeunload', saveState);
+    state.selectedTower = null;
+    updateSelectedPanel();
+});
 
 /* =========================================================
-   ИНИЦИАЛИЗАЦИЯ
+   ЗАПУСК
    ========================================================= */
-const loaded = loadState();
-renderProducts();
-renderCart();
-updateBalance();
-
-if (loaded && gameCoins > 0) {
-    shopScreen.classList.add('hidden');
-    gameScreen.classList.remove('hidden');
-    subtitle.textContent = 'Фарми монеты и иди домой!';
-    startCoinTimer();
-    renderGameShop();
-    updateGameBalance();
-    recalcClick();
+function restartGame() {
+    state.gold = CFG.START_GOLD;
+    state.hp = CFG.BASE_HP;
+    state.wave = 1;
+    state.paused = false;
+    state.over = false;
+    state.won = false;
+    state.gameTime = 0;
+    document.getElementById('btnPause').textContent = '⏸';
+    document.getElementById('btnSpeed').textContent = 'x1';
+    state.speed = 1;
+    initLevel(1);
+    updateHud();
+    updateSelectedPanel();
 }
+
+let lastTime = 0;
+let accumulator = 0;
+
+function loop(t) {
+    requestAnimationFrame(loop);
+    if (!lastTime) lastTime = t;
+    let dt = (t - lastTime) / 1000;
+    lastTime = t;
+    dt = Math.min(dt, 0.1);
+
+    // Фиксированный шаг симуляции
+    accumulator += dt * state.speed;
+    while (accumulator >= CFG.FIXED_DT) {
+        update(CFG.FIXED_DT);
+        accumulator -= CFG.FIXED_DT;
+    }
+
+    draw();
+}
+
+resize();
+restartGame();
+requestAnimationFrame(loop);
+
+// Автостарт волны по кнопке (добавим в HUD)
+const autoBtn = document.createElement('button');
+autoBtn.className = 'hud-btn';
+autoBtn.textContent = 'ВОЛНА';
+autoBtn.style.background = 'linear-gradient(180deg,#ef4444,#b91c1c)';
+autoBtn.style.boxShadow = '0 3px 0 #7f1d1d';
+autoBtn.addEventListener('click', startWave);
+document.querySelector('.hud-group:last-child').prepend(autoBtn);
 </script>
 </body>
 </html>
