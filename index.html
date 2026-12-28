@@ -7,105 +7,192 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { min-height: 100%; }
     body {
         font-family: 'Segoe UI', Arial, sans-serif;
-        background: #0f172a;
-        color: #e2e8f0;
+        background: radial-gradient(1200px 800px at 50% -10%, #8b0000 0%, #5a0000 45%, #2a0000 100%);
+        color: #fff;
         min-height: 100vh;
         padding: 24px;
+        overflow-x: hidden;
+        position: relative;
     }
-    .container { max-width: 1200px; margin: 0 auto; }
+
+    /* Фоновые слои */
+    #snowCanvas {
+        position: fixed; inset: 0; width: 100%; height: 100%;
+        z-index: 0; pointer-events: none;
+    }
+    .decor {
+        position: fixed; inset: 0;
+        z-index: 1; pointer-events: none;
+        overflow: hidden;
+    }
+
+    /* Палочки корицы (эмодзи, плавно летят) */
+    .cinnamon {
+        position: absolute;
+        font-size: 26px;
+        opacity: .8;
+        animation: drift linear infinite;
+        filter: drop-shadow(0 0 6px rgba(255, 180, 80, .5));
+        user-select: none;
+    }
+    @keyframes drift {
+        from { transform: translateY(-40px) rotate(0deg); }
+        to   { transform: translateY(110vh) rotate(360deg); }
+    }
+
+    /* Дед Мороз, ходящий по экрану */
+    .santa {
+        position: absolute;
+        font-size: 42px;
+        user-select: none;
+        filter: drop-shadow(0 0 10px rgba(255, 60, 60, .6));
+        animation: walk linear infinite;
+        white-space: nowrap;
+    }
+    @keyframes walk {
+        from { transform: translateX(-10vw) scaleX(1); }
+        to   { transform: translateX(110vw) scaleX(1); }
+    }
+    .santa.reverse {
+        animation-name: walkReverse;
+    }
+    @keyframes walkReverse {
+        from { transform: translateX(110vw) scaleX(-1); }
+        to   { transform: translateX(-10vw) scaleX(-1); }
+    }
+
+    .container {
+        position: relative;
+        z-index: 5;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
 
     h1 {
-        font-size: clamp(22px, 4vw, 34px);
+        font-size: clamp(24px, 4.5vw, 40px);
         text-align: center;
         margin-bottom: 6px;
-        background: linear-gradient(90deg, #38bdf8, #a78bfa, #f472b6);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
+        color: #fff;
+        text-shadow: 0 0 14px #ff4d4d, 0 0 30px rgba(255, 200, 0, .5);
+        letter-spacing: 1px;
     }
     .subtitle {
         text-align: center;
-        color: #94a3b8;
-        font-size: 14px;
-        margin-bottom: 28px;
+        color: #ffe9b0;
+        font-size: 15px;
+        margin-bottom: 26px;
+        text-shadow: 0 2px 6px rgba(0,0,0,.6);
+        display: none; /* убрали фразу про сезон */
     }
 
     .cards {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
         gap: 16px;
-        margin-bottom: 28px;
+        margin-bottom: 26px;
     }
     .card {
-        background: linear-gradient(160deg, #1e293b, #0f172a);
-        border: 1px solid #334155;
+        background: rgba(30, 10, 10, .85);
+        border: 1px solid rgba(255, 190, 100, .45);
         border-radius: 16px;
         padding: 18px;
-        box-shadow: 0 8px 24px rgba(0,0,0,.35);
+        box-shadow: 0 8px 28px rgba(0,0,0,.5), inset 0 0 28px rgba(255, 180, 80, .08);
+        backdrop-filter: blur(4px);
     }
-    .card-label { font-size: 12px; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; }
-    .card-value { font-size: 26px; font-weight: 800; margin-top: 6px; color: #38bdf8; }
-    .card-note { font-size: 12px; color: #64748b; margin-top: 4px; }
+    .card-label {
+        font-size: 12px; color: #ffe0a3;
+        text-transform: uppercase; letter-spacing: 1px;
+    }
+    .card-value {
+        font-size: 26px; font-weight: 800;
+        margin-top: 6px; color: #ffd66b;
+        text-shadow: 0 0 12px rgba(255, 200, 80, .55);
+    }
+    .card-note {
+        font-size: 12px; color: #ffd0c0;
+        margin-top: 4px;
+    }
 
     .charts {
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 18px;
-        margin-bottom: 28px;
+        margin-bottom: 26px;
     }
     .chart-box {
-        background: #1e293b;
-        border: 1px solid #334155;
+        background: rgba(30, 10, 10, .85);
+        border: 1px solid rgba(255, 190, 100, .45);
         border-radius: 16px;
         padding: 16px;
         height: 320px;
         position: relative;
+        box-shadow: 0 8px 28px rgba(0,0,0,.5), inset 0 0 28px rgba(255, 180, 80, .08);
     }
     .chart-box h3 {
-        font-size: 14px;
-        color: #cbd5e1;
-        margin-bottom: 10px;
-        text-align: center;
+        font-size: 14px; color: #ffe9b0;
+        margin-bottom: 10px; text-align: center;
     }
     .chart-box canvas { width: 100% !important; height: calc(100% - 30px) !important; }
 
     .table-wrap {
-        background: #1e293b;
-        border: 1px solid #334155;
+        background: rgba(30, 10, 10, .85);
+        border: 1px solid rgba(255, 190, 100, .45);
         border-radius: 16px;
         padding: 16px;
         overflow-x: auto;
+        box-shadow: 0 8px 28px rgba(0,0,0,.5), inset 0 0 28px rgba(255, 180, 80, .08);
     }
-    .table-wrap h3 { font-size: 16px; margin-bottom: 12px; color: #cbd5e1; }
+    .table-wrap h3 {
+        font-size: 16px; margin-bottom: 12px; color: #ffe9b0;
+    }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #334155; white-space: nowrap; }
-    th { color: #94a3b8; font-weight: 600; position: sticky; top: 0; background: #1e293b; }
-    tr:hover td { background: rgba(56,189,248,.06); }
-    .pos { color: #4ade80; font-weight: 700; }
-    .neg { color: #f87171; font-weight: 700; }
-    .name-sonya { color: #f472b6; font-weight: 700; }
-    .name-elza  { color: #a78bfa; font-weight: 700; }
-    .name-liza  { color: #38bdf8; font-weight: 700; }
+    th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid rgba(255, 190, 100, .2); white-space: nowrap; }
+    th { color: #ffe0a3; font-weight: 600; position: sticky; top: 0; background: rgba(40, 12, 12, .95); }
+    td { color: #fff; }
+    tr:hover td { background: rgba(255, 190, 100, .08); }
+    .pos { color: #7dff8a; font-weight: 700; }
+    .neg { color: #ff6b6b; font-weight: 700; }
 
-    .joke {
-        margin-top: 24px;
-        text-align: center;
-        font-size: 14px;
-        color: #94a3b8;
-        font-style: italic;
+    /* Поздравления внизу */
+    .congrats {
+        margin-top: 28px;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
     }
+    .congrats .congr {
+        background: rgba(30, 10, 10, .85);
+        border: 1px dashed rgba(255, 200, 100, .55);
+        border-radius: 14px;
+        padding: 14px 16px;
+        font-size: 15px;
+        line-height: 1.45;
+        color: #fff;
+        box-shadow: 0 6px 20px rgba(0,0,0,.45);
+    }
+    .congr b { color: #ffd66b; }
+    .congr-sonya { border-color: #f472b6; }
+    .congr-elza  { border-color: #a78bfa; }
+    .congr-liza  { border-color: #38bdf8; }
 
     @media (max-width: 800px) {
         .charts { grid-template-columns: 1fr; }
+        .congrats { grid-template-columns: 1fr; }
+        .santa { font-size: 32px; }
     }
 </style>
 </head>
 <body>
+
+<canvas id="snowCanvas" aria-hidden="true"></canvas>
+<div class="decor" id="decor" aria-hidden="true"></div>
+
 <div class="container">
-    <h1>Итоги года 2026</h1>
-    <div class="subtitle">Только Соня, Эльза и Лиза. Остальные — в следующем сезоне 😉</div>
+    <h1>🎄 Итоги года 2026 🎄</h1>
+    <div class="subtitle">Только Соня, Эльза и Лиза</div>
 
     <div class="cards" id="cards"></div>
 
@@ -139,12 +226,22 @@
         </table>
     </div>
 
-    <div class="joke" id="joke"></div>
+    <div class="congrats">
+        <div class="congr congr-sonya">
+            <b>Соня</b>, с Новым годом! Пусть дельта растёт, как снежный ком, а конверсия — как праздничное настроение. 🎁
+        </div>
+        <div class="congr congr-elza">
+            <b>Эльза</b>, с Новым годом! Пусть каждый звонок приносит удачу, а продажи — как подарки под ёлкой. ❄️
+        </div>
+        <div class="congr congr-liza">
+            <b>Лиза</b>, с Новым годом! Пусть год будет ярким, как гирлянды, а результаты — выше всех ожиданий. ✨
+        </div>
+    </div>
 </div>
 
 <script>
 /* =========================================================
-   ДАННЫЕ (только Соня, Эльза, Лиза)
+   ДАННЫЕ (Соня, Эльза, Лиза) — порядок как в таблице
    ========================================================= */
 const RAW = {
     sonya: [
@@ -296,7 +393,6 @@ const cardsEl = document.getElementById('cards');
 function buildCards() {
     cardsEl.innerHTML = '';
 
-    // Общий итог
     const total = stats.sonya.delta + stats.elza.delta + stats.liza.delta;
     cardsEl.innerHTML += `
         <div class="card">
@@ -311,7 +407,6 @@ function buildCards() {
         </div>
     `;
 
-    // По каждому
     for (const key of ['sonya', 'elza', 'liza']) {
         const st = stats[key];
         const nm = NAMES[key];
@@ -326,16 +421,27 @@ function buildCards() {
 }
 
 /* =========================================================
-   ГРАФИКИ
+   ГРАФИКИ (порядок недель как в таблице)
    ========================================================= */
-function buildCharts() {
-    // Объединяем все недели
-    const weeks = new Set();
-    for (const key of ['sonya', 'elza', 'liza']) {
-        RAW[key].forEach(r => weeks.add(r[0]));
-    }
-    const sortedWeeks = Array.from(weeks).sort();
+function getAllWeeksInOrder() {
+    // Берём порядок недель из Эльзы (в таблице идёт с 12.01 по 14.12),
+    // и добавляем недели Сони (август–декабрь) в их естественном порядке,
+    // не нарушая хронологию.
+    const weeksSet = new Set();
+    RAW.elza.forEach(r => weeksSet.add(r[0]));
+    RAW.liza.forEach(r => weeksSet.add(r[0]));
+    RAW.sonya.forEach(r => weeksSet.add(r[0]));
 
+    // Сортируем по дате начала недели (парсим "dd.mm.yyyy")
+    function startDate(w) {
+        const [d, m, y] = w.split(' - ')[0].split('.').map(Number);
+        return new Date(y, m - 1, d).getTime();
+    }
+    return Array.from(weeksSet).sort((a, b) => startDate(a) - startDate(b));
+}
+
+function buildCharts() {
+    const weeks = getAllWeeksInOrder();
     const datasetsDelta = [];
     const datasetsConv = [];
 
@@ -345,7 +451,7 @@ function buildCharts() {
 
         datasetsDelta.push({
             label: nm.label,
-            data: sortedWeeks.map(w => map.has(w) ? map.get(w)[1] : 0),
+            data: weeks.map(w => map.has(w) ? map.get(w)[1] : 0),
             borderColor: nm.color,
             backgroundColor: nm.color + '33',
             tension: 0.3,
@@ -355,7 +461,7 @@ function buildCharts() {
 
         datasetsConv.push({
             label: nm.label,
-            data: sortedWeeks.map(w => map.has(w) ? map.get(w)[2] : 0),
+            data: weeks.map(w => map.has(w) ? map.get(w)[2] : 0),
             borderColor: nm.color,
             backgroundColor: nm.color + '33',
             tension: 0.3,
@@ -364,50 +470,43 @@ function buildCharts() {
         });
     }
 
-    new Chart(document.getElementById('deltaChart'), {
-        type: 'line',
-        data: { labels: sortedWeeks, datasets: datasetsDelta },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: { labels: { color: '#cbd5e1', font: { size: 11 } } }
+    const commonOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { labels: { color: '#ffe9b0', font: { size: 11 } } }
+        },
+        scales: {
+            x: {
+                ticks: { color: '#ffd0c0', maxRotation: 60, minRotation: 45, font: { size: 9 } },
+                grid: { color: 'rgba(255,190,100,.12)' }
             },
-            scales: {
-                x: { ticks: { color: '#64748b', maxRotation: 60, minRotation: 45, font: { size: 9 } }, grid: { color: '#1e293b' } },
-                y: { ticks: { color: '#64748b' }, grid: { color: '#1e293b' } }
+            y: {
+                ticks: { color: '#ffd0c0' },
+                grid: { color: 'rgba(255,190,100,.12)' }
             }
         }
+    };
+
+    new Chart(document.getElementById('deltaChart'), {
+        type: 'line',
+        data: { labels: weeks, datasets: datasetsDelta },
+        options: commonOptions
     });
 
     new Chart(document.getElementById('convChart'), {
         type: 'bar',
-        data: { labels: sortedWeeks, datasets: datasetsConv },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: { labels: { color: '#cbd5e1', font: { size: 11 } } }
-            },
-            scales: {
-                x: { ticks: { color: '#64748b', maxRotation: 60, minRotation: 45, font: { size: 9 } }, grid: { color: '#1e293b' } },
-                y: { ticks: { color: '#64748b' }, grid: { color: '#1e293b' } }
-            }
-        }
+        data: { labels: weeks, datasets: datasetsConv },
+        options: commonOptions
     });
 }
 
 /* =========================================================
-   ТАБЛИЦА
+   ТАБЛИЦА (порядок недель как в исходной таблице)
    ========================================================= */
 function buildTable() {
     const tbody = document.getElementById('tableBody');
-
-    const weeks = new Set();
-    for (const key of ['sonya', 'elza', 'liza']) {
-        RAW[key].forEach(r => weeks.add(r[0]));
-    }
-    const sortedWeeks = Array.from(weeks).sort();
+    const weeks = getAllWeeksInOrder();
 
     const maps = {};
     for (const key of ['sonya', 'elza', 'liza']) {
@@ -416,7 +515,7 @@ function buildTable() {
 
     tbody.innerHTML = '';
 
-    sortedWeeks.forEach(w => {
+    weeks.forEach(w => {
         const s = maps.sonya.get(w);
         const e = maps.elza.get(w);
         const l = maps.liza.get(w);
@@ -439,22 +538,97 @@ function buildTable() {
 }
 
 /* =========================================================
-   ШУТКИ
+   СНЕГ (canvas)
    ========================================================= */
-function buildJoke() {
-    const leaders = ['sonya', 'elza', 'liza'].sort((a, b) => stats[b].delta - stats[a].delta);
-    const top = leaders[0];
-    const bottom = leaders[leaders.length - 1];
+const snowCanvas = document.getElementById('snowCanvas');
+const sCtx = snowCanvas.getContext('2d');
+let sW = 0, sH = 0;
+let sDpr = Math.min(window.devicePixelRatio || 1, 2);
+let sFlakes = [];
 
-    const jokes = [
-        `Король дельты — ${NAMES[top].label}. Остальные пока в стадии «разогрева».`,
-        `${NAMES[bottom].label}, ты не внизу. Ты просто в самом начале большого пути.`,
-        `Общая дельта — ${(stats.sonya.delta + stats.elza.delta + stats.liza.delta).toLocaleString('ru-RU')} ₽. Это почти как выиграть в лотерею, только без билета.`,
-        `Соня, Эльза, Лиза — три богатыря продаж. Кто-то продаёт, кто-то конвертирует, кто-то просто молодец.`,
-        `Если бы продажи были пиццей, это было бы очень много пиццы.`
-    ];
+function resizeSnow() {
+    sW = window.innerWidth;
+    sH = window.innerHeight;
+    snowCanvas.width = Math.floor(sW * sDpr);
+    snowCanvas.height = Math.floor(sH * sDpr);
+    snowCanvas.style.width = sW + 'px';
+    snowCanvas.style.height = sH + 'px';
+    sCtx.setTransform(sDpr, 0, 0, sDpr, 0, 0);
+    initFlakes();
+}
 
-    document.getElementById('joke').textContent = jokes[Math.floor(Math.random() * jokes.length)];
+function initFlakes() {
+    const count = Math.round(Math.min(160, Math.max(50, (sW * sH) / 22000)));
+    sFlakes = [];
+    for (let i = 0; i < count; i++) {
+        sFlakes.push({
+            x: Math.random() * sW,
+            y: Math.random() * sH,
+            r: 0.8 + Math.random() * 2.6,
+            vy: 0.4 + Math.random() * 1.2,
+            vx: (Math.random() - 0.5) * 0.5,
+            phase: Math.random() * Math.PI * 2,
+            phSpd: 0.005 + Math.random() * 0.012,
+            alpha: 0.3 + Math.random() * 0.6
+        });
+    }
+}
+
+function snowLoop() {
+    sCtx.clearRect(0, 0, sW, sH);
+    for (const f of sFlakes) {
+        f.y += f.vy;
+        f.phase += f.phSpd;
+        f.x += f.vx + Math.sin(f.phase) * 0.4;
+        if (f.y > sH + 10) { f.y = -10; f.x = Math.random() * sW; }
+        if (f.x < -10) f.x = sW + 10;
+        if (f.x > sW + 10) f.x = -10;
+
+        sCtx.beginPath();
+        sCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        sCtx.fillStyle = 'rgba(255,255,255,' + f.alpha + ')';
+        sCtx.shadowColor = 'rgba(255,255,255,.8)';
+        sCtx.shadowBlur = 6;
+        sCtx.fill();
+    }
+    sCtx.shadowBlur = 0;
+    requestAnimationFrame(snowLoop);
+}
+
+/* =========================================================
+   ДЕКОР: палочки корицы и Дед Мороз
+   ========================================================= */
+function initDecor() {
+    const decor = document.getElementById('decor');
+    decor.innerHTML = '';
+
+    // Палочки корицы
+    const cinnamonCount = 14;
+    for (let i = 0; i < cinnamonCount; i++) {
+        const el = document.createElement('div');
+        el.className = 'cinnamon';
+        el.textContent = '🥢'; // универсальный эмодзи, можно заменить на 🍂/🥢
+        el.style.left = (Math.random() * 100) + 'vw';
+        el.style.animationDuration = (9 + Math.random() * 10) + 's';
+        el.style.animationDelay = (-Math.random() * 10) + 's';
+        el.style.fontSize = (18 + Math.random() * 16) + 'px';
+        el.style.opacity = (0.5 + Math.random() * 0.4);
+        decor.appendChild(el);
+    }
+
+    // Дед Мороз (2-3 штуки, ходят туда-сюда)
+    const santaCount = 3;
+    const santas = ['🎅', '🎅🏻', '🧑‍🎄'];
+    for (let i = 0; i < santaCount; i++) {
+        const el = document.createElement('div');
+        el.className = 'santa' + (i % 2 ? ' reverse' : '');
+        el.textContent = santas[i % santas.length];
+        el.style.top = (15 + i * 22) + 'vh';
+        el.style.animationDuration = (22 + i * 8) + 's';
+        el.style.animationDelay = (-i * 7) + 's';
+        el.style.fontSize = (34 + i * 10) + 'px';
+        decor.appendChild(el);
+    }
 }
 
 /* =========================================================
@@ -463,7 +637,13 @@ function buildJoke() {
 buildCards();
 buildCharts();
 buildTable();
-buildJoke();
+
+resizeSnow();
+initFlakes();
+snowLoop();
+initDecor();
+
+window.addEventListener('resize', resizeSnow);
 </script>
 </body>
 </html>
