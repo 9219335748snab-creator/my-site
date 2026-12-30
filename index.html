@@ -444,11 +444,11 @@ function buildCharts() {
             pointRadius: 2
         });
 
-        datasetsConv.push({
+            datasetsConv.push({
             label: nm.label,
             data: weeks.map(w => map.has(w) ? map.get(w)[2] : 0),
             borderColor: nm.color,
-            backgroundColor: nm.color + '33',
+            backgroundColor: nm.color,
             tension: 0.3,
             fill: false,
             pointRadius: 2
